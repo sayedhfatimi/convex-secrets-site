@@ -1,0 +1,23 @@
+{{- /*
+A homepage card for one thing you can build: the title links to its page, and the text (markdown)
+may hold links of its own, which Hextra's feature-card can't (the whole card is one <a>).
+
+@param {string} title  the card's title
+@param {string} link   a site path (`/grants/`, `#fragment` allowed) or a URL; required.
+                       The title always links it, even when the page isn't built, so a missing page
+                       fails check-links instead of silently dropping the link.
+
+@example {{< use-case title="Support access" link="/grants/" >}}Staff borrow a role for a while.{{< /use-case >}}
+*/ -}}
+{{- $href := .Get "link" -}}
+{{- if not $href -}}
+  {{- errorf "use-case %q has no link (%s)" (.Get "title") .Position -}}
+{{- end -}}
+<div class="fl-use-case hextra-feature-card not-prose hx:block hx:relative hx:overflow-hidden hx:rounded-3xl hx:border hx:border-gray-200 hx:dark:border-neutral-800 hx:before:pointer-events-none hx:before:absolute hx:before:inset-0 hx:before:bg-glass-gradient">
+  <div class="hx:relative hx:w-full hx:p-6">
+    <h3 class="hx:text-2xl hx:font-medium hx:leading-6 hx:mb-2">
+      <a href="{{ cond (hasPrefix $href "/") (relURL $href) $href }}">{{ .Get "title" }}</a>
+    </h3>
+    <p class="hx:text-gray-500 hx:dark:text-gray-400 hx:text-sm hx:leading-6">{{ .Inner | strings.TrimSpace | .Page.RenderString }}</p>
+  </div>
+</div>

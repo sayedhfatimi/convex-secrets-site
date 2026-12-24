@@ -1,0 +1,23 @@
+{{- /* /llms.txt (llmstxt.org): the site, a summary, then every docs page: a markdown link and the
+       first sentence of its description, grouped by section in nav.json order (page weights).
+       The homepage is a marketing page of shortcodes, so it is not listed; its description is the
+       summary. */ -}}
+# {{ site.Title }}
+
+> {{ site.Params.description }}
+
+For agents: the package is `@sayedhfatimi/convex-fleet` (`bun add @sayedhfatimi/convex-fleet`). Build the client with `Fleet` from `@sayedhfatimi/convex-fleet` (with `envCredentials` for credentials from environment variables), mount the component with `@sayedhfatimi/convex-fleet/convex.config` (also exported as `/convex.config.js`), and in tests register the component with `register`, and a fake provider with `registerAdapter(provider, createFakeAdapter({ provider }))`, all from `@sayedhfatimi/convex-fleet/test`. There is no React entry point. {{ "reference/" | absURL }} is the exact contract (signatures, options, errors); the topic pages explain it. Every page has a markdown copy at the same address plus `index.md`, for example {{ "reference/resources/index.md" | absURL }}.
+
+Every page is plain markdown at the link below; all of them in one file: {{ "llms-full.txt" | absURL }}
+{{- $group := "" -}}
+{{- range $p := sort (where site.Pages "Kind" "in" (slice "page" "section")) "Weight" -}}
+  {{- $heading := cond (eq $p.Section "") "Docs" $p.CurrentSection.Title -}}
+  {{- if ne $heading $group }}
+
+## {{ $heading }}
+{{ $group = $heading -}}
+  {{- end -}}
+  {{- with $p.OutputFormats.Get "markdown" }}
+- [{{ $p.Title }}]({{ .Permalink }}): {{ $p.Description | plainify | replaceRE `^(.+?[.!?])(\s.*)?$` "$1" }}
+  {{- end -}}
+{{- end }}

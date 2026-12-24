@@ -1,0 +1,17 @@
+{{- /* The footer on every page: which convex-fleet release these docs are for (data/build.json,
+       written by prepare-content.sh), when they were built, and from which commits; then the docs
+       for AI assistants (llms.txt, llms-full.txt), linked so AI browsers can find them. */ -}}
+{{- with hugo.Data.build -}}
+<div class="fl-footer">
+  <p>
+    <a href="https://github.com/sayedhfatimi/convex-fleet/tree/{{ .ref }}" target="_blank" rel="noreferrer">Docs for v{{ .version }}</a>
+    · built {{ .builtAt }}
+    <small class="fl-footer-commits">
+      · convex-fleet <a href="https://github.com/sayedhfatimi/convex-fleet/commit/{{ .commit }}" target="_blank" rel="noreferrer"><code>{{ substr .commit 0 7 }}</code></a>
+      · site <code>{{ substr .siteCommit 0 7 }}</code>
+    </small>
+  </p>
+  <p><small class="fl-footer-commits">For AI assistants: <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a></small></p>
+  <p class="fl-footer-valeon">A Valeon project</p>
+</div>
+{{- end -}}
