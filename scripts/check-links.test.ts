@@ -674,8 +674,11 @@ describe("reference layout", () => {
     expect(home).toContain(`href="/guides/env-to-kms/"`);
     // release step: add the Live demo CTA once the demo is live
     expect(home).not.toContain("demo.convex-secrets.dev");
-    // release step: the npm link is added after 0.1.0 is on npm
-    expect(home).not.toContain("npmjs.com");
+    // 0.1.0 is on npm: the install command links the package page, with the npm mark
+    expect(home).toMatch(
+      /<a class="cs-npm" href="https:\/\/www\.npmjs\.com\/package\/@sayedhfatimi\/convex-secrets"><svg aria-hidden="true"[^>]*>.*?<\/svg><span>@sayedhfatimi\/convex-secrets on npm<\/span><\/a>/,
+    );
+    expect(home.match(/npmjs\.com/g)).toHaveLength(1);
     // the badge claims live testing for AWS KMS only, and links the evidence
     expect(home).toMatch(
       /<a href="\/verified-live\/"[^>]*>\s*AWS KMS tested live\u00a0→/,
