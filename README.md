@@ -6,7 +6,7 @@ Hugo **v0.171.0** (extended) lives in `.bin/` (not committed), installed by `scr
 
 This site mirrors convex-fleet-site at `94b57a4` (itself convex-objects-site `498e028`, convex-access-site `c398fb7` and convex-email-site `a987cc9`), renamed for convex-secrets; a fix in any of them ports here by hand.
 
-Until convex-secrets 0.1.0 is on npm, production stays inert: `resolve-version.sh` exits 3 ("not on npm yet": a 404, the `0.0.0-stage` holding version, or the hand-published placeholder `0.0.0` while there is no `v*` tag), CI builds convex-secrets' `PRE_RELEASE_REF` (`main`) instead, and `deploy.yml` deploys nothing. Once `v0.1.0` is tagged and is npm's `latest`, CI and `deploy.yml` build that tag.
+Until convex-secrets 0.1.0 is on npm, production stays inert: `resolve-version.sh` exits 3 ("not on npm yet": a 404, the `0.0.0-stage` holding version, or the hand-published placeholder `0.0.0` while there is no `v*` tag), CI builds convex-secrets' `PRE_RELEASE_REF` (`main`) instead, and `deploy.yml` deploys nothing. Between the `v0.1.0` tag and npm's approval of 0.1.0, while `latest` is still the placeholder `0.0.0`, `resolve-version.sh` exits 1 instead, by design: CI and `deploy.yml` fail and nothing is deployed (scheduled runs stop before that check unless `AUTO_DEPLOY` is `true`). Once `v0.1.0` is tagged and is npm's `latest`, CI and `deploy.yml` build that tag.
 
 | Path | What it does |
 |---|---|
