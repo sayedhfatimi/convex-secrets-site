@@ -6,7 +6,7 @@ Hugo **v0.171.0** (extended) lives in `.bin/` (not committed), installed by `scr
 
 This site mirrors convex-fleet-site at `94b57a4` (itself convex-objects-site `498e028`, convex-access-site `c398fb7` and convex-email-site `a987cc9`), renamed for convex-secrets; a fix in any of them ports here by hand.
 
-Until convex-secrets 0.1.0 is on npm, production stays inert: `resolve-version.sh` exits 3 ("not on npm yet": a 404, the `0.0.0-stage` holding version, or the hand-published placeholder `0.0.0` while there is no `v*` tag), CI builds convex-secrets' `PRE_RELEASE_REF` (`feat/secrets-core` until the core PR merges, then `main`) instead, and `deploy.yml` deploys nothing. Once `v0.1.0` is tagged and is npm's `latest`, CI and `deploy.yml` build that tag.
+Until convex-secrets 0.1.0 is on npm, production stays inert: `resolve-version.sh` exits 3 ("not on npm yet": a 404, the `0.0.0-stage` holding version, or the hand-published placeholder `0.0.0` while there is no `v*` tag), CI builds convex-secrets' `PRE_RELEASE_REF` (`main`) instead, and `deploy.yml` deploys nothing. Once `v0.1.0` is tagged and is npm's `latest`, CI and `deploy.yml` build that tag.
 
 | Path | What it does |
 |---|---|
@@ -17,8 +17,8 @@ Until convex-secrets 0.1.0 is on npm, production stays inert: `resolve-version.s
 | `wrangler.jsonc` | The Worker `convex-secrets-site`: static assets from `public/` only (no script), no workers.dev route, Version URLs on (for previews). |
 | `static/_headers` | Workers static-assets headers: the markdown copies and `llms*.txt` as `text/plain; charset=utf-8`. Copied to `public/` by Hugo; wrangler reads it and doesn't serve it. |
 | `.github/workflows/deploy.yml` | Production: every 15 minutes (only when the variable `AUTO_DEPLOY` is `true` and `convex-secrets.dev/version.txt` isn't already npm latest), on pushes to main and by hand. Resolves the tag, builds from it with the analytics beacon, checks `version.txt` and links, runs the reference layout check (a warning in the job summary, never a gate), `wrangler deploy`. While convex-secrets is not on npm (`resolve-version.sh` exits 3) a run deploys nothing and ends green, with "not on npm yet" in the job summary and a warning; a registry error or a missing tag (exit 1) fails it. It never builds `main`. |
-| `.github/workflows/preview.yml` | By hand with `ref` (a convex-secrets branch or tag, for example `feat/secrets-core`, `main` or `v0.1.0`): a preview build, link check, reference layout check (with `--skip-if-none`: a ref without reference pages passes, and the job summary says the check was skipped), `wrangler versions upload --preview-alias docs`; the alias URL (`https://docs-convex-secrets-site.sayedhfatimi.workers.dev/`) goes in the job summary. Never deploys. The Worker must exist first: before 0.1.0 `deploy.yml` can't create it, so it is created once by hand (a placeholder, with no domain or route and workers.dev off). A preview is readable by anyone with its address, though never indexed. |
-| `.github/workflows/ci.yml` | Pushes and pull requests: Biome, `bun test`, a build of the tag production would deploy, the link check, the reference layout check, a wrangler dry run. While `resolve-version.sh` exits 3 (not on npm yet) it builds convex-secrets' `PRE_RELEASE_REF` instead (a job-level `env`: `feat/secrets-core` until the convex-secrets core PR merges, then `main`), with a notice, through the same checks; any other failure of it fails CI. |
+| `.github/workflows/preview.yml` | By hand with `ref` (a convex-secrets branch or tag, for example `main` or `v0.1.0`): a preview build, link check, reference layout check (with `--skip-if-none`: a ref without reference pages passes, and the job summary says the check was skipped), `wrangler versions upload --preview-alias docs`; the alias URL (`https://docs-convex-secrets-site.sayedhfatimi.workers.dev/`) goes in the job summary. Never deploys. The Worker must exist first: before 0.1.0 `deploy.yml` can't create it, so it is created once by hand (a placeholder, with no domain or route and workers.dev off). A preview is readable by anyone with its address, though never indexed. |
+| `.github/workflows/ci.yml` | Pushes and pull requests: Biome, `bun test`, a build of the tag production would deploy, the link check, the reference layout check, a wrangler dry run. While `resolve-version.sh` exits 3 (not on npm yet) it builds convex-secrets' `PRE_RELEASE_REF` instead (a job-level `env`: `main`), with a notice, through the same checks; any other failure of it fails CI. |
 | `scripts/prepare-content.sh` | Fills `content/` from `src/`: `docs/**` (minus `docs/README.md` and `docs/brand/`), `README.md` → `_index.md`, front matter `{title, weight, editURL, repoPath}` from `nav.json` plus `description` (the page's first paragraph), comment-only lines dropped; the homepage from `home/_index.md` when present; `content/changelog/` from `CHANGELOG.md`. Also `static/brand/` (brand files), `assets/brand/icon-512.png` (for the favicons) and `data/build.json` (`ref`, `version`, `commit`, `siteCommit`, `builtAt`). |
 | `scripts/install-hugo.sh` | Installs the pinned Hugo into `.bin/hugo`, checksum-verified; a no-op when it is already there. |
 | `scripts/check-links.ts` | `bun scripts/check-links.ts public`: exits non-zero listing every internal `href`/`src` whose file or `#fragment` doesn't exist in the built site. |
@@ -65,9 +65,9 @@ Until convex-secrets 0.1.0 is on npm, production stays inert: `resolve-version.s
 ```bash
 bun install --frozen-lockfile                                      # Biome and wrangler
 scripts/install-hugo.sh                                            # the pinned Hugo, into .bin/
-CS_REF=feat/secrets-core scripts/build.sh                          # the core branch, until its PR merges
-CS_REF=main scripts/build.sh                                       # convex-secrets' main, once the docs are there
-CS_REPO=~/Projects/convex-secrets CS_REF=feat/secrets-core scripts/build.sh  # or from a local checkout (fetched, never checked out)
+CS_REF=main scripts/build.sh                                       # convex-secrets' main
+CS_REF=refs/tags/v0.1.0 scripts/build.sh                           # one release tag
+CS_REPO=~/Projects/convex-secrets CS_REF=refs/tags/v0.1.0 scripts/build.sh  # or from a local checkout (fetched, never checked out)
 CS_REF="refs/tags/$(scripts/resolve-version.sh)" scripts/build.sh  # what production builds, once released
 bun scripts/check-links.ts public
 bun scripts/check-reference.ts public

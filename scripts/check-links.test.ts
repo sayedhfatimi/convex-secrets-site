@@ -115,12 +115,11 @@ const SITE_FILES = [
 ];
 
 /**
- * The convex-secrets commit the reference layout tests build from GitHub, on `feat/secrets-core`
- * (the core PR isn't merged yet). A SHA, not a branch, so the pinned counts don't move when the
- * branch does. Re-pin to the merged commit on `main` when the core PR merges, then to `v0.1.0`
- * once it is tagged.
+ * The convex-secrets commit the reference layout tests build from GitHub: the one tag `v0.1.0`
+ * points at. A SHA, so the pinned counts can't move under the tests. Re-pin to the next release's
+ * tag commit when the docs change.
  */
-const CONTENT_REF = "98a1ab8ae935f475fc340c78e533a424cbd215b0";
+const CONTENT_REF = "44c3d0e1fe3174be6b77206f5683769d72d0976b";
 
 /**
  * Runs scripts/build.sh in a temp copy of the site, so the repo's own src/, content/, public/,
