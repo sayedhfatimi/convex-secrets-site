@@ -1,37 +1,126 @@
 {
-  "get-started/README.md": { "title": "Get started", "weight": 10 },
-  "what-your-app-writes.md": { "title": "What your app writes", "weight": 20 },
-  "accounts-and-credentials.md": {
-    "title": "Accounts and credentials",
+  "get-started/README.md": {
+    "title": "Get started",
+    "weight": 10
+  },
+  "keyrings.md": {
+    "title": "Keyrings",
+    "weight": 20
+  },
+  "env-keys.md": {
+    "title": "Env keys",
     "weight": 30
   },
-  "servers.md": { "title": "Servers", "weight": 40 },
-  "reserved-ips.md": { "title": "Reserved IPs", "weight": 50 },
-  "firewalls-and-keys.md": { "title": "Firewalls and SSH keys", "weight": 60 },
-  "images.md": { "title": "Images", "weight": 70 },
-  "regions-and-failover.md": { "title": "Regions and failover", "weight": 80 },
-  "boot-scripts.md": { "title": "Boot scripts", "weight": 90 },
-  "the-register.md": { "title": "The register", "weight": 100 },
-  "the-sweep.md": { "title": "The sweep", "weight": 110 },
-  "adoption.md": { "title": "Adoption", "weight": 120 },
-  "catalog-and-prices.md": { "title": "Catalog and prices", "weight": 130 },
-  "events.md": { "title": "Events", "weight": 140 },
-  "usage.md": { "title": "Usage", "weight": 150 },
-  "security.md": { "title": "Security", "weight": 160 },
-  "verified-live.md": { "title": "Verified live", "weight": 170 },
-  "providers/README.md": { "title": "Providers", "weight": 200 },
-  "reference/README.md": { "title": "API reference", "weight": 300 },
-  "reference/fleet-client.md": { "title": "Fleet client", "weight": 310 },
-  "reference/mounting.md": { "title": "Mounting", "weight": 320 },
-  "reference/resources.md": { "title": "Resources", "weight": 330 },
-  "reference/register.md": { "title": "The register", "weight": 340 },
-  "reference/background.md": { "title": "Background work", "weight": 350 },
-  "reference/adoption.md": { "title": "Adoption", "weight": 360 },
-  "reference/catalog.md": {
-    "title": "Catalog and availability",
+  "aws-kms.md": {
+    "title": "AWS KMS",
+    "weight": 40
+  },
+  "groups-and-secrets.md": {
+    "title": "Groups and secrets",
+    "weight": 50
+  },
+  "reads-and-writes.md": {
+    "title": "Reads and writes",
+    "weight": 60
+  },
+  "releasing-keys.md": {
+    "title": "Releasing keys",
+    "weight": 70
+  },
+  "envelope.md": {
+    "title": "Envelope",
+    "weight": 80
+  },
+  "format.md": {
+    "title": "Stored format",
+    "weight": 90
+  },
+  "rotation.md": {
+    "title": "Rotation",
+    "weight": 100
+  },
+  "check.md": {
+    "title": "Check",
+    "weight": 110
+  },
+  "errors.md": {
+    "title": "Errors",
+    "weight": 120
+  },
+  "events.md": {
+    "title": "Events",
+    "weight": 130
+  },
+  "tenants.md": {
+    "title": "Tenants",
+    "weight": 140
+  },
+  "with-sibling-components.md": {
+    "title": "With the sibling components",
+    "weight": 150
+  },
+  "security.md": {
+    "title": "Security",
+    "weight": 160
+  },
+  "verified-live.md": {
+    "title": "Verified live",
+    "weight": 170
+  },
+  "guides/README.md": {
+    "title": "Guides",
+    "weight": 180
+  },
+  "guides/users-api-keys.md": {
+    "title": "Users' API keys",
+    "weight": 190
+  },
+  "guides/env-to-kms.md": {
+    "title": "From env keys to AWS KMS",
+    "weight": 200
+  },
+  "reference/README.md": {
+    "title": "API reference",
+    "weight": 300
+  },
+  "reference/secrets-client.md": {
+    "title": "Secrets client",
+    "weight": 310
+  },
+  "reference/mounting.md": {
+    "title": "Mounting",
+    "weight": 320
+  },
+  "reference/secrets.md": {
+    "title": "Groups and secrets",
+    "weight": 330
+  },
+  "reference/release.md": {
+    "title": "Releasing keys",
+    "weight": 340
+  },
+  "reference/rotation.md": {
+    "title": "Rotation",
+    "weight": 350
+  },
+  "reference/check-and-events.md": {
+    "title": "Check and events",
+    "weight": 360
+  },
+  "reference/hooks.md": {
+    "title": "The credentials callback",
     "weight": 370
   },
-  "reference/hooks.md": { "title": "Hooks", "weight": 380 },
-  "reference/types.md": { "title": "Types", "weight": 390 },
-  "reference/testing.md": { "title": "Testing", "weight": 400 }
+  "reference/envelope.md": {
+    "title": "Envelope",
+    "weight": 380
+  },
+  "reference/types.md": {
+    "title": "Types",
+    "weight": 390
+  },
+  "reference/testing.md": {
+    "title": "Testing",
+    "weight": 400
+  }
 }
