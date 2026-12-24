@@ -1,0 +1,150 @@
+# convex-fleet.dev on Hugo + Hextra v0.13.0. The content is built, not written here:
+# scripts/prepare-content.sh fills content/ from a convex-fleet ref (docs/, CHANGELOG.md).
+baseURL = "https://convex-fleet.dev/"
+title = "convex-fleet"
+# the theme (themes/hextra) is imported under [module] below
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term", "rss"]
+enableGitInfo = false
+timeout = "120s"
+
+# Hextra roots the sidebar at the home page only when the home page is a `docs` page; otherwise
+# each section gets a sidebar of its own. Site URLs mirror docs/ (no /docs/ prefix), so the whole
+# tree hangs off the home page.
+[[cascade]]
+  type = "docs"
+  [cascade.target]
+    kind = "home"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true # GitHub renders inline HTML in the docs too; comments stay comments
+    [markup.goldmark.parser]
+      autoHeadingIDType = "github" # heading links match GitHub slugs
+    [markup.goldmark.extensions]
+      [markup.goldmark.extensions.passthrough]
+        enable = false # `$` is money, never maths
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+  [markup.highlight]
+    noClasses = false
+
+# The theme's favicons, web manifest and logos (Hextra's logo) stay out of the site: ours come from
+# the brand icon (layouts/_partials/favicons.html). Listing the theme's mounts replaces its defaults,
+# so every folder it ships is mounted here.
+[module]
+  [[module.imports]]
+    path = "hextra"
+    [[module.imports.mounts]]
+      source = "static"
+      target = "static"
+      files = ["! favicon*", "! android-chrome-*", "! apple-touch-icon.png", "! site.webmanifest", "! images/**"]
+    [[module.imports.mounts]]
+      source = "layouts"
+      target = "layouts"
+    [[module.imports.mounts]]
+      source = "assets"
+      target = "assets"
+    [[module.imports.mounts]]
+      source = "i18n"
+      target = "i18n"
+    [[module.imports.mounts]]
+      source = "data"
+      target = "data"
+
+[security]
+  [security.funcs]
+    getenv = ["^HUGO_"]
+
+# llms (llms.txt) and markdown (index.md next to each page) come from the theme; llmsfull is ours.
+# No rss: the site disables it.
+[outputFormats]
+  # the theme's format with `ugly` off: /grants/index.md, not /grants.md
+  [outputFormats.markdown]
+    name = "markdown"
+    baseName = "index"
+    mediaType = "text/markdown"
+    isPlainText = true
+    ugly = false
+  [outputFormats.llmsfull]
+    name = "llmsfull"
+    baseName = "llms-full"
+    mediaType = "text/plain"
+    isPlainText = true
+
+[outputs]
+  home = ["html", "llms", "llmsfull"]
+  section = ["html", "markdown"]
+  page = ["html", "markdown"]
+
+[params]
+  description = "Servers for Convex, any cloud. Create, track and delete cloud servers and the resources around them on Hetzner, AWS, Vultr, Linode, DigitalOcean and Google Compute Engine."
+  # the link preview for every page (og:image, twitter:image), 1200×630
+  images = ["brand/convex-fleet-og-light.png"]
+  displayUpdatedDate = false
+  [params.navbar]
+    displayTitle = false # the lockup carries the name
+    displayLogo = true
+    width = "wide"
+    [params.navbar.logo]
+      path = "brand/convex-fleet.svg"
+      dark = "brand/convex-fleet.on-dark.svg"
+      width = 139 # the lockup is 417.98×96
+      height = 32
+  [params.page]
+    width = "wide"
+    displayPagination = false
+    [params.page.contextMenu]
+      enable = true # "Copy page" copies the markdown copy (index.md)
+  [params.footer]
+    enable = true
+    displayCopyright = false
+    displayPoweredBy = false
+    width = "wide"
+  [params.theme]
+    default = "system"
+    displayToggle = true
+  [params.search]
+    enable = true
+    type = "flexsearch"
+    [params.search.flexsearch]
+      index = "content"
+      tokenize = "forward"
+  [params.toc]
+    displayTags = false
+  # Each page's `editURL` front matter (written by prepare-content.sh) points at its file in
+  # convex-fleet; the base would point at the renamed `_index.md`.
+  [params.editURL]
+    enable = true
+
+[menu]
+  [[menu.main]]
+    name = "Docs"
+    pageRef = "/get-started"
+    weight = 1
+  [[menu.main]]
+    name = "Reference"
+    pageRef = "/reference"
+    weight = 2
+  [[menu.main]]
+    name = "Changelog"
+    pageRef = "/changelog"
+    weight = 3
+  [[menu.main]]
+    name = "Search"
+    weight = 4
+    [menu.main.params]
+      type = "search"
+  [[menu.main]]
+    name = "GitHub"
+    url = "https://github.com/sayedhfatimi/convex-fleet"
+    weight = 5
+    [menu.main.params]
+      icon = "github"
+  [[menu.main]]
+    name = "Theme"
+    weight = 6
+    [menu.main.params]
+      type = "theme-toggle"

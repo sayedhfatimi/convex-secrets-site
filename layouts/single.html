@@ -1,0 +1,31 @@
+{{- /* Hextra's docs layout for every page, without its <h1>: each docs page opens with its own
+       `# heading` (the files stay GitHub-readable), so printing .Title as well would repeat it.
+       The <title> and the sidebar still use the nav title (front matter, via utils/title).
+       convex-fleet: the content comes from partials/reference/content.html (API reference pages
+       get their parameter rows there), and a reference page's <main> carries fl-ref. */ -}}
+{{ define "main" }}
+  <div class="hx:mx-auto hx:flex hextra-max-page-width">
+    {{ partial "sidebar.html" (dict "context" .) }}
+    {{ partial "toc.html" . }}
+    <article class="hx:w-full hx:break-words hx:flex hx:min-h-[calc(100vh-var(--hextra-navbar-height))] hx:min-w-0 hx:justify-center hx:pb-8 hx:pr-[calc(env(safe-area-inset-right)-1.5rem)]">
+      <main id="content" class="{{ if eq .Section "reference" }}fl-ref {{ end }}hx:w-full hx:min-w-0 hextra-max-content-width hx:px-6 hx:pt-4 hx:md:px-12">{{/* convex-fleet: fl-ref */}}
+        {{ partial "custom/page-begin.html" . }}
+        {{ partial "breadcrumb.html" (dict "page" . "enable" true) }}
+        <div class="content">
+          {{ with partial "components/page-context-menu" . }}{{/* convex-fleet: no <h1> */}}
+            <div class="hx:flex hx:justify-end hx:mb-4">{{ . }}</div>
+          {{ end }}
+          {{ partial "custom/content-begin.html" . }}
+          {{ partial "reference/content.html" . }}{{/* convex-fleet */}}
+          {{ partial "custom/content-end.html" . }}
+        </div>
+        {{ partial "components/last-updated.html" . }}
+        {{- if (site.Params.page.displayPagination | default true) -}}
+          {{- partial "components/pager.html" . -}}
+        {{- end -}}
+        {{ partial "components/comments.html" . }}
+        {{ partial "custom/page-end.html" . }}
+      </main>
+    </article>
+  </div>
+{{ end }}

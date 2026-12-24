@@ -1,0 +1,7 @@
+{{- /* Docs links are relative paths in convex-fleet (GitHub style); partials/link-target.html
+       maps them to site pages or GitHub (the markdown copies share it). Absolute URLs, `/paths`
+       and `#fragments` pass through. */ -}}
+{{- $dest := partial "link-target.html" (dict "dest" .Destination "page" .Page) -}}
+{{- $external := hasPrefix $dest "http" -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ if $external }} target="_blank" rel="noopener"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- /**/ -}}

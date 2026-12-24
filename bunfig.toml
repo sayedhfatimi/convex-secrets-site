@@ -1,0 +1,3 @@
+# Tests live in scripts/; src/ is a convex-fleet clone with test files of its own.
+[test]
+root = "scripts"

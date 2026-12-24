@@ -1,0 +1,13 @@
+{{- /* /llms-full.txt: every docs page's markdown in nav.json order (page weights), each under its
+       title and URL, links absolute. The homepage is shortcodes, not docs, so it is left out. */ -}}
+# {{ site.Title }}
+
+> {{ site.Params.description }}
+{{ range sort (where site.Pages "Kind" "in" (slice "page" "section")) "Weight" }}
+---
+title: {{ .Title | jsonify }}
+url: {{ .Permalink }}
+---
+
+{{ partial "markdown-absolute.html" . }}
+{{ end }}

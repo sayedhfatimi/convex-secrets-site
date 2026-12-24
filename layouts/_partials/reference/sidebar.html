@@ -1,0 +1,87 @@
+{{- /* convex-fleet: the API reference's own sidebar, as the <li> items of one of sidebar.html's
+       lists (the <ul> is sidebar.html's, with class fl-ref-side). In order:
+         - with "mobile", the navbar's links first, since the mobile sidebar is also the menu:
+           the main-menu entries Hextra's mobile sidebar keeps (not search, theme-toggle,
+           language-switch or an icon without type "link"; not a page with sidebar.exclude),
+           each as one link to its page or url. Unlike Hextra, a dropdown parent (an entry with
+           children, no link of its own) is left out with its children: hugo.toml has none;
+         - "‹ Docs", back to the docs;
+         - the section title (API reference);
+         - Overview (the /reference/ page), then the reference pages by weight;
+         - under the current page, its entries: each `##` or `###` heading that is only a code
+           name, as a fl-ref-entry link (a `###` one also fl-ref-entry-sub).
+       Each link goes through Hextra's sidebar-item-link (defined in sidebar.html), so active
+       styling matches the docs sidebar.
+       Takes (dict "page" <the page> "mobile" <bool>). */ -}}
+{{- $page := .page -}}
+{{- $pageURL := strings.TrimSuffix "/" $page.RelPermalink -}}
+{{- $section := site.GetPage "/reference" -}}
+{{- $headingClass := "[word-break:break-word] hx:mt-5 hx:mb-2 hx:px-2 hx:py-1.5 hx:text-sm hx:font-semibold hx:text-gray-900 hx:first:mt-0 hx:dark:text-gray-100" -}}
+
+{{- if .mobile -}}
+  {{- range site.Menus.main -}}
+    {{- /* Hextra's filter for the mobile sidebar (sidebar.html, sidebar-tree) */ -}}
+    {{- $type := .Params.type | default "" -}}
+    {{- if or (eq $type "search") (eq $type "theme-toggle") (eq $type "language-switch") (and .Params.icon (ne $type "link")) -}}{{- continue -}}{{- end -}}
+    {{- $link := .URL -}}
+    {{- with .PageRef -}}
+      {{- with site.GetPage . -}}
+        {{- if eq .Params.sidebar.exclude true -}}{{- continue -}}{{- end -}}
+        {{- $link = .RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $link -}}{{- continue -}}{{- end -}}
+    {{- $active := eq $pageURL (strings.TrimSuffix "/" $link) }}
+    <li>{{ template "sidebar-item-link" dict "active" $active "open" false "title" (or (T .Identifier) .Name) "link" $link }}</li>
+  {{- end -}}
+{{- end -}}
+
+{{- with site.GetPage "/get-started" }}
+  {{- /* convex-fleet: fl-ref-back lets the stylesheet size this link without matching its href (the mobile navbar's Docs link shares it) */}}
+  <li class="fl-ref-back">{{ template "sidebar-item-link" dict "active" false "open" false "title" "‹ Docs" "link" .RelPermalink }}</li>
+{{- end -}}
+
+{{- with $section }}
+  <li class="{{ $headingClass }}">
+    <span class="hx:cursor-default">{{ .Title }}</span>
+  </li>
+  {{- $pages := slice . -}}
+  {{- range .RegularPages.ByWeight -}}{{- $pages = $pages | append . -}}{{- end -}}
+  {{- range $pages -}}
+    {{- $active := eq $pageURL (strings.TrimSuffix "/" .RelPermalink) -}}
+    {{- $title := cond .IsSection "Overview" (partial "utils/title" .) }}
+    <li class="hx:flex hx:flex-col{{ if $active }} open{{ end }}">
+      {{- template "sidebar-item-link" dict "active" $active "open" $active "title" $title "link" .RelPermalink -}}
+      {{- if $active -}}
+        {{- with partial "inline/fl-ref-entries.html" .Fragments.Headings }}
+          <ul class="fl-ref-entries">
+            {{- range . }}
+              <li>
+                <a href="#{{ .id }}" class="fl-ref-entry{{ if eq .level 3 }} fl-ref-entry-sub{{ end }}"><code>{{ .label }}</code></a>
+              </li>
+            {{- end }}
+          </ul>
+        {{- end -}}
+      {{- end }}
+    </li>
+  {{- end -}}
+{{- end -}}
+
+{{- /* convex-fleet: the entries under a list of headings, depth first, as a flat slice of
+       (dict "id" "level" "label"): each heading whose title is only a code name, the label
+       that name as plain text. */ -}}
+{{- define "_partials/inline/fl-ref-entries.html" -}}
+  {{- $entries := slice -}}
+  {{- range . -}}
+    {{- $title := string .Title -}}
+    {{- if findRE `^<code>[^<]+</code>$` $title -}}
+      {{- $entries = $entries | append (dict "id" .ID "level" .Level "label" ($title | plainify | htmlUnescape)) -}}
+    {{- end -}}
+    {{- with .Headings -}}
+      {{- range partial "inline/fl-ref-entries.html" . -}}
+        {{- $entries = $entries | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- return $entries -}}
+{{- end -}}

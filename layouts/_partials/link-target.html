@@ -1,0 +1,47 @@
+{{- /* Where a link in a docs page points. Docs links are relative paths in convex-fleet (GitHub
+       style), resolved against the page's file in the repo (`repoPath` front matter, from
+       prepare-content.sh):
+       - inside docs/: a `.md` file → its page (README.md → its folder); anything else → that
+         path on the site;
+       - outside docs/ (example code, the README, CHANGELOG.md) → the file on GitHub at the
+         built ref;
+       - absolute URLs, `/paths` and `#fragments` pass through.
+       Used by the link render hook (site-relative results) and by the markdown copies
+       (`absolute`: https://convex-fleet.dev/… results, and bare `#fragments` anchored to the
+       page).
+       Params: dest (the link as written), page, absolute (bool). Returns the new destination. */ -}}
+{{- $dest := .dest -}}
+{{- $page := .page -}}
+{{- $absolute := .absolute | default false -}}
+{{- $base := strings.TrimSuffix "/" site.BaseURL -}}
+{{- $url := urls.Parse $dest -}}
+{{- if and (not $url.IsAbs) (not (hasPrefix $dest "/")) $url.Path -}}
+  {{- $repoPath := $page.Params.repoPath | default (path.Join "docs" $page.File.Path) -}}
+  {{- $target := path.Join (path.Dir $repoPath) $url.Path -}}
+  {{- $fragment := cond (ne $url.Fragment "") (printf "#%s" $url.Fragment) "" -}}
+  {{- if or (eq $target "docs") (hasPrefix $target "docs/") -}}
+    {{- $sitePath := strings.TrimPrefix "/" (strings.TrimPrefix "docs" $target) -}}
+    {{- if strings.HasSuffix $sitePath ".md" -}}
+      {{- $p := strings.TrimSuffix ".md" $sitePath -}}
+      {{- if eq (path.Base $p) "README" }}{{ $p = path.Dir $p }}{{ end -}}
+      {{- $p = path.Join "/" $p -}}
+      {{- with site.GetPage $p -}}
+        {{- $dest = printf "%s%s" (cond $absolute .Permalink .RelPermalink) $fragment -}}
+      {{- else -}}
+        {{- warnf "unresolved link %q in %s" $.dest $repoPath -}}
+        {{- $dest = printf "%s%s/%s" (cond $absolute $base "") (strings.TrimSuffix "/" $p) $fragment -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $trailing := cond (hasSuffix $url.Path "/") "/" "" -}}
+      {{- $dest = printf "%s%s%s" (path.Join "/" $sitePath) $trailing $fragment | replaceRE "^//" "/" -}}
+      {{- if $absolute }}{{ $dest = printf "%s%s" $base $dest }}{{ end -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $ref := hugo.Data.build.ref -}}
+    {{- if not $ref }}{{ errorf "data/build.json has no ref: run scripts/prepare-content.sh" }}{{ end -}}
+    {{- $dest = printf "https://github.com/sayedhfatimi/convex-fleet/blob/%s/%s%s" $ref $target $fragment -}}
+  {{- end -}}
+{{- else if and $absolute (hasPrefix $dest "#") -}}
+  {{- $dest = printf "%s%s" $page.Permalink $dest -}}
+{{- end -}}
+{{- return $dest -}}

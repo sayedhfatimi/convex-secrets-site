@@ -1,0 +1,16 @@
+{{- /* Vault override of Hextra's title helper (sidebar, breadcrumb, search, folder lists).
+       Notes have no `title:`; their title is the first `# heading`. Folder pages (`_index.md`)
+       without a title are named after their folder; anything else falls back to the file name. */ -}}
+{{- $title := "" -}}
+{{- if .Title -}}
+  {{- $title = .Title -}}
+{{- else if and .IsSection .File -}}
+  {{- $title = path.Base .File.Dir -}}
+{{- else if .File -}}
+  {{- with findRESubmatch `(?m)^#[ \t]+(.+?)[ \t]*$` .RawContent 1 -}}
+    {{- $title = index (index . 0) 1 | $.RenderString | plainify | htmlUnescape -}}
+  {{- else -}}
+    {{- $title = .File.BaseFileName -}}
+  {{- end -}}
+{{- end -}}
+{{- return $title -}}

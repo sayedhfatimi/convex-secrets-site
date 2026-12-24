@@ -1,0 +1,81 @@
+# Checks every push and pull request: Biome, the tests (link checker, reference layout check,
+# builds, resolve-version), the Worker config (a wrangler dry run, no credentials), and a build of
+# the tag production would deploy now (v<npm latest>) through the link check and the API reference
+# layout check. Until convex-fleet is on npm (resolve-version.sh exits 3), that build is of
+# PRE_RELEASE_REF instead (below), with a notice; it switches to the tag by itself once there is one.
+# Any other resolve-version failure (registry error, no tag, a 404 or 0.0.0 after a release) fails
+# the run.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      WRANGLER_SEND_METRICS: "false"
+      # the convex-fleet ref built while it is not on npm (never, now 0.1.0 is out, unless npm
+      # latest goes back to 0.0.0)
+      PRE_RELEASE_REF: main
+    steps:
+      - name: Check out the site
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+
+      - name: Cache bun installs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Biome
+        run: bunx biome ci .
+
+      - name: Cache Hugo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .bin
+          key: hugo-${{ runner.os }}-${{ hashFiles('scripts/install-hugo.sh') }}
+
+      - name: Install Hugo (pinned, checksum-verified)
+        run: scripts/install-hugo.sh
+
+      # the reference layout tests build one pinned convex-fleet commit from GitHub; the rest use
+      # local fixture repos
+      - name: Test
+        run: bun test
+
+      - name: Build the tag production would deploy
+        run: |
+          set +e; tag=$(scripts/resolve-version.sh); rc=$?; set -e
+          if [ "$rc" = 0 ]; then FL_REF="refs/tags/$tag" scripts/build.sh
+          elif [ "$rc" = 3 ]; then echo "::notice::convex-fleet is not on npm yet; building $PRE_RELEASE_REF"; FL_REF="$PRE_RELEASE_REF" scripts/build.sh
+          else exit "$rc"; fi
+
+      - name: Check links
+        run: bun scripts/check-links.ts public
+
+      - name: Check the API reference layout
+        run: bun scripts/check-reference.ts public
+
+      - name: Check the Worker config (dry run)
+        run: bunx wrangler deploy --dry-run

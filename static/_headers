@@ -1,0 +1,9 @@
+# Workers static-assets headers (https://developers.cloudflare.com/workers/static-assets/headers/).
+# Copied into public/ by Hugo; wrangler reads it and never serves it.
+# The markdown copies (the theme's "View as Markdown") and llms*.txt as plain text, so browsers
+# show them instead of downloading text/markdown.
+/*.md
+  Content-Type: text/plain; charset=utf-8
+
+/llms*.txt
+  Content-Type: text/plain; charset=utf-8

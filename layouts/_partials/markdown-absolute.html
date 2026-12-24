@@ -1,0 +1,21 @@
+{{- /* A page's raw markdown with every relative link made absolute, by the same mapping as the
+       link render hook (partials/link-target.html): docs pages → https://convex-fleet.dev/…,
+       files outside docs/ → GitHub at the built ref. Inline links `[text](dest)` in prose only;
+       fenced code blocks are left as written. The docs use no reference-style links or images.
+       Param: the page. Returns the markdown. */ -}}
+{{- $page := . -}}
+{{- $parts := split (printf "\n%s" $page.RawContent) "\n```" -}}
+{{- $out := slice -}}
+{{- range $i, $part := $parts -}}
+  {{- if eq (mod $i 2) 0 -}}
+    {{- range findRESubmatch `\]\(([^)\s]+)` $part -}}
+      {{- $old := index . 1 -}}
+      {{- $new := partial "link-target.html" (dict "dest" $old "page" $page "absolute" true) -}}
+      {{- if ne $old $new -}}
+        {{- $part = replace $part (printf "](%s" $old) (printf "](%s" $new) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $out = $out | append $part -}}
+{{- end -}}
+{{- return (strings.TrimPrefix "\n" (delimit $out "\n```")) -}}

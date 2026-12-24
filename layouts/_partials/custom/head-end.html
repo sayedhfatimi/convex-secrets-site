@@ -1,0 +1,18 @@
+{{- /* Added to every page's <head>, after Hextra's own tags. Hextra already writes the description,
+       canonical link, Open Graph and Twitter tags; the preview image is `params.images` in
+       hugo.toml. This adds what they leave out, and the analytics beacon. */ -}}
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f8f4" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161d19" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="convex-fleet: Servers for Convex, any cloud." />
+<meta name="twitter:image:alt" content="convex-fleet: Servers for Convex, any cloud." />
+{{- /* The docs for AI assistants (layouts/home.llms.txt). AI browsers open only addresses they have
+       seen, so every page names it; the footer links both files too. */}}
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+{{- /* Cloudflare Web Analytics: no cookies, so no consent banner. Only when the deploy sets the token;
+       the snippet as the dashboard gives it. No integrity=: Cloudflare says SRI can't be applied
+       safely, because beacon.min.js isn't version-pinned and changes. */ -}}
+{{- with getenv "HUGO_CF_BEACON_TOKEN" }}
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ . }}"}'></script>
+{{- end }}

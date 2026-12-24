@@ -1,0 +1,18 @@
+{{- /* Hextra's heading hook. convex-fleet: an API reference entry heading (an h2 or h3 that is
+       only a code name, on a reference page) gets class="fl-entry"; every other heading is
+       Hextra's markup unchanged. */ -}}
+{{- $entry := and (eq .Page.Section "reference") (or (eq .Level 2) (eq .Level 3)) (findRE `^<code>[^<]+</code>$` .Text) -}}
+{{- /* convex-fleet: the class comes after data-hextra-search-id, as in Hextra's markup: the
+       search index splits the page on `<hN data-hextra-search-id="…"`. */ -}}
+{{- if $entry -}}
+<h{{ .Level }} data-hextra-search-id="{{ .Anchor | safeURL }}" class="fl-entry{{ with .Attributes.class }} {{ . }}{{ end }}">
+{{- else -}}
+<h{{ .Level }} data-hextra-search-id="{{ .Anchor | safeURL }}" {{- with .Attributes.class }} class="{{ . }}" {{- end }}>
+{{- end -}}{{- /* convex-fleet */ -}}
+  {{- .Text | safeHTML -}}
+  {{- if gt .Level 1 -}}
+    <span class="hx:absolute hx:-mt-20" id="{{ .Anchor | safeURL }}"></span>
+    <a href="#{{ .Anchor | safeURL }}" class="subheading-anchor" aria-label="{{ (T "permalinkLabel") | default "Permalink for this section" }}"></a>
+  {{- end -}}
+</h{{ .Level }}>
+{{- /* Drop trailing newlines */ -}}
