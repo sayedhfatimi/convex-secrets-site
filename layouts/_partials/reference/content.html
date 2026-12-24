@@ -1,25 +1,25 @@
-{{- /* convex-fleet: the page's HTML for single.html and list.html. Pages outside the reference
+{{- /* convex-secrets: the page's HTML for single.html and list.html. Pages outside the reference
        section get .Content untouched. On a reference page the built HTML is rewritten (the
        markdown, and so the index.md copies and llms*.txt, stay as written):
-         1. a `**Label:**` paragraph becomes <p class="fl-label" data-label="Label">Label</p>,
+         1. a `**Label:**` paragraph becomes <p class="cs-label" data-label="Label">Label</p>,
             and when text follows the label, that text opens a new <p>;
-         2. a list item `` `name` (type), qualifier. `` becomes a fl-row: name, type (links kept,
-            <code> wrappers dropped), default and qualifier in a fl-row-head, then the rest of
+         2. a list item `` `name` (type), qualifier. `` becomes a cs-row: name, type (links kept,
+            <code> wrappers dropped), default and qualifier in a cs-row-head, then the rest of
             the item. ", default X" and an optional item's opening "Defaults to X." sentence
-            become fl-default; a qualifier starting "required" also gets fl-required;
-         3. a list item `` `term` `term2`: explanation `` becomes a fl-def row.
+            become cs-default; a qualifier starting "required" also gets cs-required;
+         3. a list item `` `term` `term2`: explanation `` becomes a cs-def row.
        Anything else (a multi-name bullet, prose) is left as it is. Steps 2 and 3 skip the
        section landing page (reference/index.html): its lists are not entries. */ -}}
 {{- $html := .Content -}}
 {{- if eq .Section "reference" -}}
   {{- $s := string $html -}}
   {{- $label := `([A-Z][a-z]+(?: [a-z]+)*)` -}}
-  {{- $s = replaceRE (printf `<p><strong>%s:</strong></p>` $label) `<p class="fl-label" data-label="${1}">${1}</p>` $s -}}
-  {{- $s = replaceRE (printf `<p><strong>%s:</strong>\s*` $label) `<p class="fl-label" data-label="${1}">${1}</p><p>` $s -}}
+  {{- $s = replaceRE (printf `<p><strong>%s:</strong></p>` $label) `<p class="cs-label" data-label="${1}">${1}</p>` $s -}}
+  {{- $s = replaceRE (printf `<p><strong>%s:</strong>\s*` $label) `<p class="cs-label" data-label="${1}">${1}</p><p>` $s -}}
 
-  {{- /* convex-fleet: rows only on the entry pages, not on the section landing page */ -}}
+  {{- /* convex-secrets: rows only on the entry pages, not on the section landing page */ -}}
   {{- if not .IsSection -}}
-    {{- /* convex-fleet: a default's text may hold a decimal point (".", then a digit: default 1.5.);
+    {{- /* convex-secrets: a default's text may hold a decimal point (".", then a digit: default 1.5.);
            the type stays on one line, so an unclosed paren can't run on across tags and lines */ -}}
     {{- $param := `^<code>([^<]+)</code> \(((?:[^()\n]|\([^()\n]*\))*?)\)(\.|:|, required\.|, required:|, optional\.|, optional:|, required inside the object:|, required by the signature\.|, default (?:[^.:<]|\.[0-9])*(?:<code>[^<]*</code>)?[.:])` -}}
     {{- $defaults := `^\s*Defaults to (<code>[^<]*</code>|(?:[^.<]|\.[0-9]){1,40})\.` -}}
@@ -55,20 +55,20 @@
             {{- end -}}
           {{- end -}}
           {{- $type = replaceRE `</?code>` "" $type -}}
-          {{- $head := printf `<code class="fl-name">%s</code><span class="fl-type">%s</span>` $name $type -}}
+          {{- $head := printf `<code class="cs-name">%s</code><span class="cs-type">%s</span>` $name $type -}}
           {{- with $default -}}
-            {{- $head = printf `%s<span class="fl-default">%s</span>` $head . -}}
+            {{- $head = printf `%s<span class="cs-default">%s</span>` $head . -}}
           {{- end -}}
           {{- with $qual -}}
-            {{- $class := "fl-qual" -}}
-            {{- if hasPrefix . "required" -}}{{- $class = "fl-qual fl-required" -}}{{- end -}}
+            {{- $class := "cs-qual" -}}
+            {{- if hasPrefix . "required" -}}{{- $class = "cs-qual cs-required" -}}{{- end -}}
             {{- $head = printf `%s<span class="%s">%s</span>` $head $class . -}}
           {{- end -}}
-          {{- $out = $out | append (printf `<li class="fl-row"><span class="fl-row-head">%s</span>%s` $head (strings.TrimLeft " \t\r\n" $rest)) -}}
+          {{- $out = $out | append (printf `<li class="cs-row"><span class="cs-row-head">%s</span>%s` $head (strings.TrimLeft " \t\r\n" $rest)) -}}
         {{- else if $d -}}
           {{- $m := index $d 0 -}}
           {{- $rest := strings.TrimPrefix (index $m 0) $piece -}}
-          {{- $out = $out | append (printf `<li class="fl-row fl-def"><span class="fl-row-head">%s</span>%s` (strings.TrimSpace (index $m 1)) $rest) -}}
+          {{- $out = $out | append (printf `<li class="cs-row cs-def"><span class="cs-row-head">%s</span>%s` (strings.TrimSpace (index $m 1)) $rest) -}}
         {{- else -}}
           {{- $out = $out | append (printf "<li>%s" $piece) -}}
         {{- end -}}

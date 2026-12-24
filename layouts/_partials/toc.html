@@ -9,7 +9,7 @@
 {{- $page := . -}}
 {{- $headingData := partial "utils/headings.html" $page -}}
 {{- $headings := index $headingData "headings" -}}
-{{- /* convex-fleet: a page whose only heading is its title gets no empty "On this page" block */ -}}
+{{- /* convex-secrets: a page whose only heading is its title gets no empty "On this page" block */ -}}
 {{- $hasSub := false -}}{{- range $headings -}}{{- if .Headings -}}{{- $hasSub = true -}}{{- end -}}{{- end -}}
 {{- if not $hasSub -}}{{- $headings = slice -}}{{- end -}}
 

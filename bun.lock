@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "convex-fleet-site",
+      "name": "convex-secrets-site",
       "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "wrangler": "4.171.0",

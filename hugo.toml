@@ -1,7 +1,7 @@
-# convex-fleet.dev on Hugo + Hextra v0.13.0. The content is built, not written here:
-# scripts/prepare-content.sh fills content/ from a convex-fleet ref (docs/, CHANGELOG.md).
-baseURL = "https://convex-fleet.dev/"
-title = "convex-fleet"
+# convex-secrets.dev on Hugo + Hextra v0.13.0. The content is built, not written here:
+# scripts/prepare-content.sh fills content/ from a convex-secrets ref (docs/, CHANGELOG.md).
+baseURL = "https://convex-secrets.dev/"
+title = "convex-secrets"
 # the theme (themes/hextra) is imported under [module] below
 enableRobotsTXT = true
 disableKinds = ["taxonomy", "term", "rss"]
@@ -82,15 +82,15 @@ timeout = "120s"
 [params]
   description = "Servers for Convex, any cloud. Create, track and delete cloud servers and the resources around them on Hetzner, AWS, Vultr, Linode, DigitalOcean and Google Compute Engine."
   # the link preview for every page (og:image, twitter:image), 1200×630
-  images = ["brand/convex-fleet-og-light.png"]
+  images = ["brand/convex-secrets-og-light.png"]
   displayUpdatedDate = false
   [params.navbar]
     displayTitle = false # the lockup carries the name
     displayLogo = true
     width = "wide"
     [params.navbar.logo]
-      path = "brand/convex-fleet.svg"
-      dark = "brand/convex-fleet.on-dark.svg"
+      path = "brand/convex-secrets.svg"
+      dark = "brand/convex-secrets.on-dark.svg"
       width = 139 # the lockup is 417.98×96
       height = 32
   [params.page]
@@ -115,7 +115,7 @@ timeout = "120s"
   [params.toc]
     displayTags = false
   # Each page's `editURL` front matter (written by prepare-content.sh) points at its file in
-  # convex-fleet; the base would point at the renamed `_index.md`.
+  # convex-secrets; the base would point at the renamed `_index.md`.
   [params.editURL]
     enable = true
 
@@ -139,7 +139,7 @@ timeout = "120s"
       type = "search"
   [[menu.main]]
     name = "GitHub"
-    url = "https://github.com/sayedhfatimi/convex-fleet"
+    url = "https://github.com/sayedhfatimi/convex-secrets"
     weight = 5
     [menu.main.params]
       icon = "github"

@@ -1,10 +1,10 @@
 // No names are left over from the copies of the sibling sites (S1 of the docs-site plan): this site
-// is a copy of the objects site, itself a copy of the access site, itself a copy of the email
-// site. Every tracked file outside the vendored theme (themes/) and bun.lock is scanned for any
-// sibling's repo/package/domain name, its env names (the `_REF` and `_REPO` variables), its CSS
-// class prefix and its custom-property prefix (this site's forms are `fl-`, `--fl-`, `FL_REF` and
-// `FL_REPO`). A hit fails, named `file:line`. The old names are spelled in pieces here so this
-// file doesn't match itself.
+// is a copy of the fleet site, itself a copy of the objects, access and email sites in turn. Every
+// tracked file outside the vendored theme (themes/) and bun.lock is scanned for any sibling's
+// repo/package/domain name, its env names (the `_REF` and `_REPO` variables), its CSS class prefix
+// and its custom-property prefix (this site's forms are `cs-`, `--cs-`, `CS_REF` and `CS_REPO`),
+// and for the desktop app built on the fleet site's homepage. A hit fails, named `file:line`.
+// The old names are spelled in pieces here so this file doesn't match itself.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,29 +16,36 @@ const SIBLINGS: [string, string][] = [
   [["convex", "email"].join("-"), ["c", "e"].join("")],
   [["convex", "access"].join("-"), ["c", "a"].join("")],
   [["convex", "objects"].join("-"), ["c", "o"].join("")],
+  [["convex", "fleet"].join("-"), ["f", "l"].join("")],
 ];
 
+/** the product on the fleet site's homepage card: its name and its repository */
+const PRODUCT = ["fleet", "deck"].join("");
+
 /** what is looked for, and how a hit is described */
-const PATTERNS: [string, RegExp][] = SIBLINGS.flatMap(([name, prefix]) => [
-  [name, new RegExp(name, "i")],
-  [
-    `${prefix.toUpperCase()}_REF or _REPO`,
-    new RegExp(`\\b${prefix.toUpperCase()}_(REF|REPO)\\b`),
-  ],
-  [`a ${prefix}- class`, new RegExp(`\\b${prefix}-[a-z]`)],
-  // after a regex escape (`\b` then the prefix) there is no word boundary before the prefix
-  [`a ${prefix}- class after \\b`, new RegExp(`\\\\b${prefix}-`)],
-  // the prefix on its own, as a string literal (`"xx-"`)
-  [`the ${prefix}- prefix as a string`, new RegExp(`["'\`]${prefix}-["'\`]`)],
-  [`--${prefix}- property`, new RegExp(`--${prefix}-`)],
-]);
+const PATTERNS: [string, RegExp][] = [
+  [PRODUCT, new RegExp(PRODUCT, "i")],
+  ...SIBLINGS.flatMap(([name, prefix]): [string, RegExp][] => [
+    [name, new RegExp(name, "i")],
+    [
+      `${prefix.toUpperCase()}_REF or _REPO`,
+      new RegExp(`\\b${prefix.toUpperCase()}_(REF|REPO)\\b`),
+    ],
+    [`a ${prefix}- class`, new RegExp(`\\b${prefix}-[a-z]`)],
+    // after a regex escape (`\b` then the prefix) there is no word boundary before the prefix
+    [`a ${prefix}- class after \\b`, new RegExp(`\\\\b${prefix}-`)],
+    // the prefix on its own, as a string literal (`"xx-"`)
+    [`the ${prefix}- prefix as a string`, new RegExp(`["'\`]${prefix}-["'\`]`)],
+    [`--${prefix}- property`, new RegExp(`--${prefix}-`)],
+  ]),
+];
 
 /** hits that are meant to stay: [file, a substring of the line]. Keep it short and explicit. */
 const ALLOWED: [string, string][] = [
   // the README says which commits of the sibling sites this one mirrors
   [
     "README.md",
-    `This site mirrors [${SIBLINGS[2][0]}-site](https://github.com/sayedhfatimi/${SIBLINGS[2][0]}-site) at \`498e028\` (itself [${SIBLINGS[1][0]}-site](https://github.com/sayedhfatimi/${SIBLINGS[1][0]}-site) at \`c398fb7\` and [${SIBLINGS[0][0]}-site](https://github.com/sayedhfatimi/${SIBLINGS[0][0]}-site) at \`a987cc9\`)`,
+    `This site mirrors ${SIBLINGS[3][0]}-site at \`94b57a4\` (itself ${SIBLINGS[2][0]}-site \`498e028\`, ${SIBLINGS[1][0]}-site \`c398fb7\` and ${SIBLINGS[0][0]}-site \`a987cc9\`), renamed for convex-secrets`,
   ],
 ];
 

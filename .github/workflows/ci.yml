@@ -1,7 +1,7 @@
 # Checks every push and pull request: Biome, the tests (link checker, reference layout check,
 # builds, resolve-version), the Worker config (a wrangler dry run, no credentials), and a build of
 # the tag production would deploy now (v<npm latest>) through the link check and the API reference
-# layout check. Until convex-fleet is on npm (resolve-version.sh exits 3), that build is of
+# layout check. Until convex-secrets is on npm (resolve-version.sh exits 3), that build is of
 # PRE_RELEASE_REF instead (below), with a notice; it switches to the tag by itself once there is one.
 # Any other resolve-version failure (registry error, no tag, a 404 or 0.0.0 after a release) fails
 # the run.
@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 15
     env:
       WRANGLER_SEND_METRICS: "false"
-      # the convex-fleet ref built while it is not on npm (never, now 0.1.0 is out, unless npm
+      # the convex-secrets ref built while it is not on npm (never, now 0.1.0 is out, unless npm
       # latest goes back to 0.0.0)
       PRE_RELEASE_REF: main
     steps:
@@ -59,7 +59,7 @@ jobs:
       - name: Install Hugo (pinned, checksum-verified)
         run: scripts/install-hugo.sh
 
-      # the reference layout tests build one pinned convex-fleet commit from GitHub; the rest use
+      # the reference layout tests build one pinned convex-secrets commit from GitHub; the rest use
       # local fixture repos
       - name: Test
         run: bun test
@@ -67,8 +67,8 @@ jobs:
       - name: Build the tag production would deploy
         run: |
           set +e; tag=$(scripts/resolve-version.sh); rc=$?; set -e
-          if [ "$rc" = 0 ]; then FL_REF="refs/tags/$tag" scripts/build.sh
-          elif [ "$rc" = 3 ]; then echo "::notice::convex-fleet is not on npm yet; building $PRE_RELEASE_REF"; FL_REF="$PRE_RELEASE_REF" scripts/build.sh
+          if [ "$rc" = 0 ]; then CS_REF="refs/tags/$tag" scripts/build.sh
+          elif [ "$rc" = 3 ]; then echo "::notice::convex-secrets is not on npm yet; building $PRE_RELEASE_REF"; CS_REF="$PRE_RELEASE_REF" scripts/build.sh
           else exit "$rc"; fi
 
       - name: Check links

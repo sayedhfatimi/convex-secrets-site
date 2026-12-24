@@ -1,8 +1,8 @@
 // Checks the layout of the built API reference pages (`reference/**/index.html`): every entry
-// heading (an h2 or h3 that is one code span and nothing else) carries `fl-entry`, no
-// `**Label:**` paragraph is left untransformed, every `fl-row` opens with its `fl-row-head`, and
-// every item in a Parameters list (nested lists included) is a `fl-row` with a name and a type in
-// its head (a definition row, `fl-def`, is fine under other labels but not there). A Parameters
+// heading (an h2 or h3 that is one code span and nothing else) carries `cs-entry`, no
+// `**Label:**` paragraph is left untransformed, every `cs-row` opens with its `cs-row-head`, and
+// every item in a Parameters list (nested lists included) is a `cs-row` with a name and a type in
+// its head (a definition row, `cs-def`, is fine under other labels but not there). A Parameters
 // list is the first list after the label, before the next label or heading, inside <main>.
 // Attribute values may be double-quoted, single-quoted or unquoted.
 //   bun scripts/check-reference.ts [--skip-if-none] public
@@ -67,11 +67,11 @@ function segmentAt(html: string, start: number, end = html.length): string {
   return stop < 0 ? rest : rest.slice(0, stop);
 }
 
-// what's inside the fl-row-head a row opens with (the templates always start a row with one:
+// what's inside the cs-row-head a row opens with (the templates always start a row with one:
 // name, type, default and qualifier), or undefined when the row has none
 function rowHead(segment: string): string | undefined {
   const open = /^\s*<span\b([^>]*)>/.exec(segment);
-  if (!open || !hasClass(open[1] ?? "", "fl-row-head")) return undefined;
+  if (!open || !hasClass(open[1] ?? "", "cs-row-head")) return undefined;
   const tags = /<(\/?)span\b[^>]*>/g;
   tags.lastIndex = open[0].length;
   let depth = 1;
@@ -100,7 +100,7 @@ function checkPage(html: string): string[] {
   const problems: string[] = [];
 
   for (const [, , attrs = "", inner = ""] of html.matchAll(HEADING)) {
-    if (hasClass(attrs, "fl-entry")) continue;
+    if (hasClass(attrs, "cs-entry")) continue;
     // the templates mark a heading that is one code span and nothing else (a prose heading
     // that mentions code is not an entry); Hextra's anchor markup is not part of the title
     const title = inner
@@ -109,17 +109,17 @@ function checkPage(html: string): string[] {
       .trim();
     const entry = title.match(/^<code>([^<]+)<\/code>$/);
     if (entry)
-      problems.push(`entry heading without fl-entry: ${text(entry[1] ?? "")}`);
+      problems.push(`entry heading without cs-entry: ${text(entry[1] ?? "")}`);
   }
 
   for (const match of html.matchAll(PLAIN_LABEL))
     problems.push(`label not transformed: ${text(match[1] ?? "")}`);
 
   for (const row of html.matchAll(ROW)) {
-    if (!hasClass(row[1] ?? "", "fl-row")) continue;
+    if (!hasClass(row[1] ?? "", "cs-row")) continue;
     const segment = segmentAt(html, (row.index ?? 0) + row[0].length);
     if (rowHead(segment) === undefined)
-      problems.push(`row without a fl-row-head: ${text(segment).slice(0, 80)}`);
+      problems.push(`row without a cs-row-head: ${text(segment).slice(0, 80)}`);
   }
 
   for (const label of html.matchAll(PARAGRAPH)) {
@@ -142,9 +142,9 @@ function checkPage(html: string): string[] {
       if (closing || depth === 0) continue;
       const start = from + (tok.index ?? 0) + tok[0].length;
       const segment = segmentAt(html, start, from + body.length);
-      if (!hasClass(attrs, "fl-row")) {
+      if (!hasClass(attrs, "cs-row")) {
         problems.push(`parameter not in a row: ${text(segment).slice(0, 80)}`);
-      } else if (hasClass(attrs, "fl-def")) {
+      } else if (hasClass(attrs, "cs-def")) {
         // a parameter whose type was dropped (`` `to`: the address ``) is a definition row
         const term = segment.match(/<code\b[^>]*>([\s\S]*?)<\/code>/)?.[1];
         problems.push(
@@ -154,10 +154,10 @@ function checkPage(html: string): string[] {
         // a row without a head is reported above
         const head = rowHead(segment);
         if (head === undefined) continue;
-        const name = codeWithClass(head, "fl-name");
+        const name = codeWithClass(head, "cs-name");
         if (name === undefined)
           problems.push(`row without a name: ${text(segment).slice(0, 80)}`);
-        else if (!hasSpanWithClass(head, "fl-type"))
+        else if (!hasSpanWithClass(head, "cs-type"))
           problems.push(`row without a type: ${text(name)}`);
       }
     }

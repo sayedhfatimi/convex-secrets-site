@@ -1,5 +1,5 @@
-{{- /* convex-fleet: the API reference's own sidebar, as the <li> items of one of sidebar.html's
-       lists (the <ul> is sidebar.html's, with class fl-ref-side). In order:
+{{- /* convex-secrets: the API reference's own sidebar, as the <li> items of one of sidebar.html's
+       lists (the <ul> is sidebar.html's, with class cs-ref-side). In order:
          - with "mobile", the navbar's links first, since the mobile sidebar is also the menu:
            the main-menu entries Hextra's mobile sidebar keeps (not search, theme-toggle,
            language-switch or an icon without type "link"; not a page with sidebar.exclude),
@@ -9,7 +9,7 @@
          - the section title (API reference);
          - Overview (the /reference/ page), then the reference pages by weight;
          - under the current page, its entries: each `##` or `###` heading that is only a code
-           name, as a fl-ref-entry link (a `###` one also fl-ref-entry-sub).
+           name, as a cs-ref-entry link (a `###` one also cs-ref-entry-sub).
        Each link goes through Hextra's sidebar-item-link (defined in sidebar.html), so active
        styling matches the docs sidebar.
        Takes (dict "page" <the page> "mobile" <bool>). */ -}}
@@ -37,8 +37,8 @@
 {{- end -}}
 
 {{- with site.GetPage "/get-started" }}
-  {{- /* convex-fleet: fl-ref-back lets the stylesheet size this link without matching its href (the mobile navbar's Docs link shares it) */}}
-  <li class="fl-ref-back">{{ template "sidebar-item-link" dict "active" false "open" false "title" "‹ Docs" "link" .RelPermalink }}</li>
+  {{- /* convex-secrets: cs-ref-back lets the stylesheet size this link without matching its href (the mobile navbar's Docs link shares it) */}}
+  <li class="cs-ref-back">{{ template "sidebar-item-link" dict "active" false "open" false "title" "‹ Docs" "link" .RelPermalink }}</li>
 {{- end -}}
 
 {{- with $section }}
@@ -53,11 +53,11 @@
     <li class="hx:flex hx:flex-col{{ if $active }} open{{ end }}">
       {{- template "sidebar-item-link" dict "active" $active "open" $active "title" $title "link" .RelPermalink -}}
       {{- if $active -}}
-        {{- with partial "inline/fl-ref-entries.html" .Fragments.Headings }}
-          <ul class="fl-ref-entries">
+        {{- with partial "inline/cs-ref-entries.html" .Fragments.Headings }}
+          <ul class="cs-ref-entries">
             {{- range . }}
               <li>
-                <a href="#{{ .id }}" class="fl-ref-entry{{ if eq .level 3 }} fl-ref-entry-sub{{ end }}"><code>{{ .label }}</code></a>
+                <a href="#{{ .id }}" class="cs-ref-entry{{ if eq .level 3 }} cs-ref-entry-sub{{ end }}"><code>{{ .label }}</code></a>
               </li>
             {{- end }}
           </ul>
@@ -67,10 +67,10 @@
   {{- end -}}
 {{- end -}}
 
-{{- /* convex-fleet: the entries under a list of headings, depth first, as a flat slice of
+{{- /* convex-secrets: the entries under a list of headings, depth first, as a flat slice of
        (dict "id" "level" "label"): each heading whose title is only a code name, the label
        that name as plain text. */ -}}
-{{- define "_partials/inline/fl-ref-entries.html" -}}
+{{- define "_partials/inline/cs-ref-entries.html" -}}
   {{- $entries := slice -}}
   {{- range . -}}
     {{- $title := string .Title -}}
@@ -78,7 +78,7 @@
       {{- $entries = $entries | append (dict "id" .ID "level" .Level "label" ($title | plainify | htmlUnescape)) -}}
     {{- end -}}
     {{- with .Headings -}}
-      {{- range partial "inline/fl-ref-entries.html" . -}}
+      {{- range partial "inline/cs-ref-entries.html" . -}}
         {{- $entries = $entries | append . -}}
       {{- end -}}
     {{- end -}}

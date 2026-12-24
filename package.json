@@ -1,7 +1,7 @@
 {
-  "name": "convex-fleet-site",
+  "name": "convex-secrets-site",
   "private": true,
-  "description": "The convex-fleet.dev docs site. Hugo builds the site (scripts/build.sh); bun runs the link check and its tests.",
+  "description": "The convex-secrets.dev docs site. Hugo builds the site (scripts/build.sh); bun runs the link check and its tests.",
   "scripts": {
     "test": "bun test",
     "check": "biome check . && bun test"

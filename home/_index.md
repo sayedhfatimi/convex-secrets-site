@@ -1,13 +1,13 @@
 ---
-title: "convex-fleet: Servers for Convex, any cloud"
+title: "convex-secrets: Servers for Convex, any cloud"
 description: "Create, track and delete cloud servers and the resources around them, reserved IPs, firewalls, SSH keys and images, on Hetzner, AWS, Vultr, Linode, DigitalOcean and Google Compute Engine, from your Convex functions. It provisions and records; it doesn't run a lifecycle."
 layout: hextra-home
 toc: false
 ---
 
-<div class="fl-home">
+<div class="cs-home">
 
-<div class="fl-hero">
+<div class="cs-hero">
 
 {{< hextra/hero-badge link="/verified-live/" >}}
 Released and tested live on Hetzner, AWS, GCP, Vultr, Linode and DigitalOcean&nbsp;→
@@ -17,7 +17,7 @@ Released and tested live on Hetzner, AWS, GCP, Vultr, Linode and DigitalOcean&nb
 Servers for Convex, any cloud.
 {{< /hextra/hero-headline >}}
 
-<div class="fl-hero-lead">
+<div class="cs-hero-lead">
 
 {{< hextra/hero-subtitle >}}
 Create, track and delete cloud servers and the resources around them, **reserved IPs, firewalls, SSH keys and images**, from your Convex functions. It provisions and records; it doesn't run a lifecycle. Deploying, sleeping, waking and updating stay in your app, and so does the boot script.
@@ -25,32 +25,32 @@ Create, track and delete cloud servers and the resources around them, **reserved
 
 </div>
 
-<div class="fl-install">
+<div class="cs-install">
 
 ```sh
-bun add @sayedhfatimi/convex-fleet
+bun add @sayedhfatimi/convex-secrets
 ```
 
-<a class="fl-npm" href="https://www.npmjs.com/package/@sayedhfatimi/convex-fleet"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="#cb3837" d="M0 0h16v16H0z"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg><span>@sayedhfatimi/convex-fleet on npm</span></a>
+<a class="cs-npm" href="https://www.npmjs.com/package/@sayedhfatimi/convex-secrets"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="#cb3837" d="M0 0h16v16H0z"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg><span>@sayedhfatimi/convex-secrets on npm</span></a>
 
 </div>
 
-<div class="fl-ctas">
+<div class="cs-ctas">
 
 {{< hextra/hero-button text="Get started" link="/get-started/" >}}
-{{< hextra/hero-button text="Live demo" link="https://demo.convex-fleet.dev" >}}
+{{< hextra/hero-button text="Live demo" link="https://demo.convex-secrets.dev" >}}
 
 </div>
 
 </div>
 
-<div class="fl-section">
+<div class="cs-section">
 
 {{< hextra/hero-section >}}
 What it does
 {{< /hextra/hero-section >}}
 
-<p class="fl-section-lead">One client, <code>Fleet</code>, built from the accounts, regions, firewalls and key sets you declare in code. Every adapter calls its provider's HTTP API with <code>fetch</code> in Convex's default runtime: no provider SDK and no Node actions. All six are supported: each passed its live test against a real account, and <a href="/providers/#capabilities-by-provider">Providers</a> marks which capabilities that test proved.</p>
+<p class="cs-section-lead">One client, <code>Fleet</code>, built from the accounts, regions, firewalls and key sets you declare in code. Every adapter calls its provider's HTTP API with <code>fetch</code> in Convex's default runtime: no provider SDK and no Node actions. All six are supported: each passed its live test against a real account, and <a href="/providers/#capabilities-by-provider">Providers</a> marks which capabilities that test proved.</p>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
@@ -87,13 +87,13 @@ What it does
 
 </div>
 
-<div class="fl-section">
+<div class="cs-section">
 
 {{< hextra/hero-section >}}
 What you can build
 {{< /hextra/hero-section >}}
 
-<p class="fl-section-lead">Each page shows the code, and the docs' code samples are type-checked against the real API.</p>
+<p class="cs-section-lead">Each page shows the code, and the docs' code samples are type-checked against the real API.</p>
 
 {{< hextra/feature-grid >}}
   {{< use-case title="Servers that clean up after themselves" link="/servers/" >}}
@@ -118,23 +118,7 @@ Declare `eu` as Hetzner in two locations and AWS in a third. Your app keeps the 
 
 </div>
 
-<div class="fl-section">
-
-{{< hextra/hero-section >}}
-Built on convex-fleet
-{{< /hextra/hero-section >}}
-
-{{< hextra/feature-grid >}}
-  {{< hextra/feature-card
-    title="FleetDeck"
-    subtitle="An open-source (Apache-2.0) desktop app, built with Tauri v2, for provisioning and tracking cloud servers on Hetzner, AWS, GCP, Vultr, Linode and DigitalOcean with your own provider keys. It runs a bundled self-hosted Convex backend with `@sayedhfatimi/convex-fleet`, and releases ship builds for every platform."
-    link="https://github.com/sayedhfatimi/fleetdeck"
-  >}}
-{{< /hextra/feature-grid >}}
-
-</div>
-
-<div class="fl-docs-cta">
+<div class="cs-docs-cta">
 
 {{< hextra/hero-section heading="h3" >}}
 Read the docs

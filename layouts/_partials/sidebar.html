@@ -1,9 +1,9 @@
-{{- /* Hextra v0.13.0's sidebar. convex-fleet: an API reference page (Section "reference") gets
+{{- /* Hextra v0.13.0's sidebar. convex-secrets: an API reference page (Section "reference") gets
        the reference's own sidebar (reference/sidebar.html) in both lists, which then carry the
-       class fl-ref-side; on every other page the reference section is one plain link (no
-       chevron, no subtree) in the docs tree. Changes are marked convex-fleet. */ -}}
+       class cs-ref-side; on every other page the reference section is one plain link (no
+       chevron, no subtree) in the docs tree. Changes are marked convex-secrets. */ -}}
 {{- $context := .context -}}
-{{- /* convex-fleet: the reference's own sidebar */ -}}
+{{- /* convex-secrets: the reference's own sidebar */ -}}
 {{- $reference := eq $context.Section "reference" -}}
 
 {{- $disableSidebar := .disableSidebar | default false -}}
@@ -28,10 +28,10 @@
 
 <aside class="hextra-sidebar-container hx:flex hx:flex-col hx:print:hidden hx:md:top-[var(--hextra-navbar-height)] hx:md:shrink-0 hx:md:w-64 hx:md:self-start hx:max-md:[transform:translate3d(0,-100%,0)] {{ $sidebarClass }}">
   <div class="hextra-scrollbar hx:overflow-y-auto hx:overflow-x-hidden hx:p-4 hx:grow hx:md:h-[calc(100vh-var(--hextra-navbar-height)-var(--menu-height))]">
-    {{- /* convex-fleet: fl-ref-side and the reference sidebar on a reference page */}}
-    <ul class="hx:flex hx:flex-col hx:gap-1 hx:md:hidden{{ if $reference }} fl-ref-side{{ end }}">
+    {{- /* convex-secrets: cs-ref-side and the reference sidebar on a reference page */}}
+    <ul class="hx:flex hx:flex-col hx:gap-1 hx:md:hidden{{ if $reference }} cs-ref-side{{ end }}">
       <!-- Nav -->
-      {{ if $reference }}{{ partial "reference/sidebar.html" (dict "page" $context "mobile" true) }}{{ else }}{{ template "sidebar-main" (dict "context" site.Home "pageURL" $pageURL "page" $context "toc" true) }}{{ end -}}{{- /* convex-fleet */ -}}
+      {{ if $reference }}{{ partial "reference/sidebar.html" (dict "page" $context "mobile" true) }}{{ else }}{{ template "sidebar-main" (dict "context" site.Home "pageURL" $pageURL "page" $context "toc" true) }}{{ end -}}{{- /* convex-secrets */ -}}
       {{ template "sidebar-footer" }}
     </ul>
 
@@ -40,8 +40,8 @@
       {{- if $displayPlaceholder }}<div class="hx:max-xl:hidden hx:h-0 hx:w-64 hx:shrink-0"></div>{{ end -}}
       {{ .context.Store.Set "enableFooterSwitches" true }}
     {{- else -}}
-      {{- /* convex-fleet: fl-ref-side and the reference sidebar on a reference page */ -}}
-      <ul class="hx:flex hx:flex-col hx:gap-1 hx:max-md:hidden{{ if $reference }} fl-ref-side{{ end }}">
+      {{- /* convex-secrets: cs-ref-side and the reference sidebar on a reference page */ -}}
+      <ul class="hx:flex hx:flex-col hx:gap-1 hx:max-md:hidden{{ if $reference }} cs-ref-side{{ end }}">
         {{ if $reference }}{{ partial "reference/sidebar.html" (dict "page" $context "mobile" false) }}{{ else }}{{ template "sidebar-main" (dict "context" $navRoot "page" $context  "pageURL" $pageURL) }}{{ end }}
         {{ template "sidebar-footer" }}
       </ul>
@@ -181,16 +181,16 @@
             {{- else -}}
               {{- $active := eq (strings.TrimSuffix "/" $pageURL) (strings.TrimSuffix "/" $item.RelPermalink) -}}
               {{- $shouldOpen := or ($item.Params.sidebar.open) ($item.IsAncestor $page) $active | default true }}
-              {{- /* convex-fleet: the reference section is one plain link: no context (so no chevron), no subtree */ -}}
+              {{- /* convex-secrets: the reference section is one plain link: no context (so no chevron), no subtree */ -}}
               {{- $plain := and $item.IsSection (eq $item.Section "reference") }}
               <li class="{{ if $shouldOpen }}open{{ end }}">
-                {{- template "sidebar-item-link" dict "context" (cond $plain false $item) "active" $active "open" $shouldOpen "title" (index $entry "title") "link" $item.RelPermalink -}}{{- /* convex-fleet */ -}}
+                {{- template "sidebar-item-link" dict "context" (cond $plain false $item) "active" $active "open" $shouldOpen "title" (index $entry "title") "link" $item.RelPermalink -}}{{- /* convex-secrets */ -}}
                 {{- if and $toc $active (ne $item.Params.toc false) -}}
                   {{- template "sidebar-toc" dict "page" $item -}}
                 {{- end -}}
-                {{- if not $plain -}}{{- /* convex-fleet */ -}}
+                {{- if not $plain -}}{{- /* convex-secrets */ -}}
                 {{- template "sidebar-tree" dict "context" $item "page" $page "pageURL" $pageURL "level" (add $level 1) "toc" $toc -}}
-                {{- end -}}{{- /* convex-fleet */ -}}
+                {{- end -}}{{- /* convex-secrets */ -}}
               </li>
             {{- end -}}
           {{- else if eq (index $entry "type") "group" -}}
@@ -230,17 +230,17 @@
           {{- else -}}
             {{- $active := eq $pageURL .RelPermalink -}}
             {{- $shouldOpen := or (.Params.sidebar.open) (.IsAncestor $page) $active | default true }}
-            {{- /* convex-fleet: the reference section is one plain link: no context (so no chevron), no subtree */ -}}
+            {{- /* convex-secrets: the reference section is one plain link: no context (so no chevron), no subtree */ -}}
             {{- $plain := and .IsSection (eq .Section "reference") }}
             <li class="{{ if $shouldOpen }}open{{ end }}">
               {{- $linkTitle := partial "utils/title" . -}}
-              {{- template "sidebar-item-link" dict "context" (cond $plain false .) "active" $active "open" $shouldOpen "title" $linkTitle "link" .RelPermalink -}}{{- /* convex-fleet */ -}}
+              {{- template "sidebar-item-link" dict "context" (cond $plain false .) "active" $active "open" $shouldOpen "title" $linkTitle "link" .RelPermalink -}}{{- /* convex-secrets */ -}}
               {{- if and $toc $active (ne .Params.toc false) -}}
                 {{- template "sidebar-toc" dict "page" . -}}
               {{- end -}}
-              {{- if not $plain -}}{{- /* convex-fleet */ -}}
+              {{- if not $plain -}}{{- /* convex-secrets */ -}}
               {{- template "sidebar-tree" dict "context" . "page" $page "pageURL" $pageURL "level" (add $level 1) "toc" $toc -}}
-              {{- end -}}{{- /* convex-fleet */ -}}
+              {{- end -}}{{- /* convex-secrets */ -}}
             </li>
           {{- end -}}
         {{- end -}}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fills the Hugo inputs from the convex-fleet clone in src/ (never edits src/):
+# Fills the Hugo inputs from the convex-secrets clone in src/ (never edits src/):
 #   content/            every docs/**/*.md except docs/README.md (GitHub's index) and docs/brand/;
 #                       README.md becomes _index.md; front matter {title, weight, editURL,
 #                       repoPath} from nav.json, keyed by the path under docs/, and description
@@ -12,11 +12,11 @@
 #   assets/brand/       icon-512.png again, for Hugo to resize into the favicons
 #   data/build.json     { ref, version (package.json at the ref), commit, siteCommit (this repo's
 #                       HEAD, "unknown" outside a git checkout of it), builtAt (UTC date) }
-#   FL_REF  the ref src/ was cloned at (required)
+#   CS_REF  the ref src/ was cloned at (required)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-: "${FL_REF:?set FL_REF to the convex-fleet ref in src/}"
-EDIT_BASE="https://github.com/sayedhfatimi/convex-fleet/edit/main"
+: "${CS_REF:?set CS_REF to the convex-secrets ref in src/}"
+EDIT_BASE="https://github.com/sayedhfatimi/convex-secrets/edit/main"
 
 rm -rf content static/brand assets/brand data/build.json
 mkdir -p content static/brand assets/brand data
@@ -98,7 +98,7 @@ fi
 
 mkdir -p content/changelog
 changelog_title=$(grep -m1 -E '^# ' src/CHANGELOG.md | sed -E 's/^#[[:space:]]+//; s/[[:space:]]+$//' || true)
-{ front_matter "${changelog_title:-Changelog}" 1000 CHANGELOG.md "Every convex-fleet release and what changed."; strip_comments src/CHANGELOG.md; } > content/changelog/_index.md
+{ front_matter "${changelog_title:-Changelog}" 1000 CHANGELOG.md "Every convex-secrets release and what changed."; strip_comments src/CHANGELOG.md; } > content/changelog/_index.md
 
 [ -d src/docs/brand ] && find src/docs/brand -maxdepth 1 -type f ! -name '*.md' -exec cp {} static/brand/ \;
 [ -f src/docs/brand/icon-512.png ] && cp src/docs/brand/icon-512.png assets/brand/
@@ -109,8 +109,8 @@ site_commit=unknown
 if [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$(pwd -P)" ]; then
   site_commit=$(git rev-parse HEAD 2>/dev/null || echo unknown)
 fi
-jq -n --arg ref "$FL_REF" --arg version "$(jq -r .version src/package.json)" \
+jq -n --arg ref "$CS_REF" --arg version "$(jq -r .version src/package.json)" \
   --arg commit "$(git -C src rev-parse HEAD)" --arg siteCommit "$site_commit" \
   --arg builtAt "$(date -u +%F)" \
   '{ref: $ref, version: $version, commit: $commit, siteCommit: $siteCommit, builtAt: $builtAt}' > data/build.json
-echo "prepared content from convex-fleet $FL_REF ($(git -C src rev-parse --short HEAD)): $(find content -name '*.md' | wc -l) pages"
+echo "prepared content from convex-secrets $CS_REF ($(git -C src rev-parse --short HEAD)): $(find content -name '*.md' | wc -l) pages"
