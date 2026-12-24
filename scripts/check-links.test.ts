@@ -501,6 +501,10 @@ describe("reference layout", () => {
     expect(pub("reference/secrets-client/index.html")).toContain(
       `<p class="cs-label" data-label="Returns">Returns</p><p>a <code>Secrets</code>.</p>`,
     );
+    // ...and when a list follows that text (check-and-events.md:19), the list stays after it
+    expect(pub("reference/check-and-events/index.html")).toContain(
+      `<p class="cs-label" data-label="Returns">Returns</p><p><code>Promise&lt;CheckReport&gt;</code>: one report per keyring, with <code>ok</code>, the <code>steps</code> in order (each <code>{ step, ok, detail? }</code>), and per kind:</p>\n<ul>\n<li>env: <code>versions</code>`,
+    );
 
     // ", default X" becomes cs-default
     expect(secrets).toContain(
@@ -677,6 +681,10 @@ describe("reference layout", () => {
     expect(home).toMatch(
       /<a href="\/verified-live\/"[^>]*>\s*AWS KMS tested live\u00a0→/,
     );
+    // ...and it is the page's only live claim (the href `/verified-live/` has a hyphen, so the
+    // second pattern matches only words on the page)
+    expect(home.match(/tested live/gi)).toHaveLength(1);
+    expect(home).not.toMatch(/verified live|\bproven\b/i);
     // the agent block (everything before the first section) names this package, its fake KMS
     // for tests, and an example markdown copy that is built
     const llms = pub("llms.txt");
@@ -695,7 +703,8 @@ describe("reference layout", () => {
     // every top-level page sorts before the first section after Get started: one Docs group
     expect(llms.match(/^## Docs$/gm)).toHaveLength(1);
     expect(llms.match(/^## Guides$/gm)).toHaveLength(1);
-    // nothing of the sibling sites' agent blocks (the desktop app's name is spelled in pieces:
+    // nothing of the sibling sites' agent blocks, in this one (the docs themselves may name the
+    // siblings, as With the sibling components does; the desktop app's name is spelled in pieces:
     // names.test.ts forbids it)
     for (const name of [
       "defineAccess",
@@ -710,7 +719,7 @@ describe("reference layout", () => {
       "bootedHandler",
       ["Fleet", "Deck"].join(""),
     ])
-      expect(llms).not.toContain(name);
+      expect(agents).not.toContain(name);
   });
 
   test(
