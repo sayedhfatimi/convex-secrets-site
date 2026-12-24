@@ -445,7 +445,7 @@
   color: var(--cs-error);
 }
 
-/* npm badge under the install command: unused until the npm link is added, after 0.1.0 is on npm */
+/* npm badge under the install command */
 .cs-npm {
   display: inline-flex;
   align-items: center;
