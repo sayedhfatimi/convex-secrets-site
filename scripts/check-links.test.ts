@@ -663,7 +663,7 @@ describe("reference layout", () => {
     expect(docs).toContain(`href="/verified-live/"`);
   });
 
-  test("the real homepage and llms.txt: every link resolves, the guides are linked, no demo or npm link yet (pinned convex-secrets commit)", () => {
+  test("the real homepage and llms.txt: every link resolves, the guides are linked, with the live demo and npm links (pinned convex-secrets commit)", () => {
     const links = checkLinks(join(built.site, "public"));
     expect(links.out).toStartWith("ok:");
     expect(links.code).toBe(0);
@@ -672,8 +672,13 @@ describe("reference layout", () => {
     // the navbar links /guides/ by itself; these two are the homepage's own cards
     expect(home).toContain(`href="/guides/users-api-keys/"`);
     expect(home).toContain(`href="/guides/env-to-kms/"`);
-    // release step: add the Live demo CTA once the demo is live
-    expect(home).not.toContain("demo.convex-secrets.dev");
+    // the demo is live (demo.convex-secrets.dev): the hero's second button links it, in a new tab,
+    // where "API reference" was (the reference stays in the navbar and "Read the docs")
+    expect(home).toMatch(
+      /<a href="https:\/\/demo\.convex-secrets\.dev" class="not-prose [^"]*" target="_blank" rel="noreferrer">Live demo\s*<\/a>/,
+    );
+    expect(home.match(/demo\.convex-secrets\.dev/g)).toHaveLength(1);
+    expect(home).not.toMatch(/class="not-prose [^"]*"[^>]*>API reference/);
     // 0.1.0 is on npm: the install command links the package page, with the npm mark
     expect(home).toMatch(
       /<a class="cs-npm" href="https:\/\/www\.npmjs\.com\/package\/@sayedhfatimi\/convex-secrets"><svg aria-hidden="true"[^>]*>.*?<\/svg><span>@sayedhfatimi\/convex-secrets on npm<\/span><\/a>/,
