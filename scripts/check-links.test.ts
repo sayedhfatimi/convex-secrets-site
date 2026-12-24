@@ -115,11 +115,12 @@ const SITE_FILES = [
 ];
 
 /**
- * The convex-secrets commit the reference layout tests build from GitHub: the core PR's merged
- * commit on `main`, the one tagged `v0.1.0`. A SHA, not a branch or tag, so the pinned counts
- * don't move when `main` does.
+ * The convex-secrets commit the reference layout tests build from GitHub, on `feat/secrets-core`
+ * (the core PR isn't merged yet). A SHA, not a branch, so the pinned counts don't move when the
+ * branch does. Re-pin to the merged commit on `main` when the core PR merges, then to `v0.1.0`
+ * once it is tagged.
  */
-const CONTENT_REF = "c8db1d515ca2bf2334b73a828c474fb1fedc0d59";
+const CONTENT_REF = "98a1ab8ae935f475fc340c78e533a424cbd215b0";
 
 /**
  * Runs scripts/build.sh in a temp copy of the site, so the repo's own src/, content/, public/,
@@ -328,7 +329,7 @@ describe("build", () => {
 });
 
 /**
- * convex-secrets's reference at CONTENT_REF, page by page: entry headings (h2 and h3), labels,
+ * The reference of convex-secrets at CONTENT_REF, page by page: entry headings (h2 and h3), labels,
  * parameter rows (a name and a type), definition rows, pulled-up defaults, and the search
  * index's fragments (one per entry, plus the page's own).
  */
@@ -343,85 +344,85 @@ const PINNED: Record<
     search: number;
   }
 > = {
-  "fleet-client": {
-    entries: 12,
-    labels: 19,
-    params: 10,
-    defs: 16,
-    defaults: 3,
-    search: 13,
+  "secrets-client": {
+    entries: 7,
+    labels: 10,
+    params: 7,
+    defs: 2,
+    defaults: 1,
+    search: 8,
   },
   mounting: {
     entries: 2,
-    labels: 4,
-    params: 1,
+    labels: 3,
+    params: 0,
     defs: 0,
     defaults: 0,
     search: 3,
   },
-  resources: {
-    entries: 8,
-    labels: 43,
-    params: 43,
-    defs: 25,
-    defaults: 2,
-    search: 9,
+  secrets: {
+    entries: 7,
+    labels: 32,
+    params: 28,
+    defs: 11,
+    defaults: 1,
+    search: 8,
   },
-  register: {
-    entries: 5,
-    labels: 28,
-    params: 25,
-    defs: 10,
-    defaults: 0,
-    search: 6,
-  },
-  background: {
-    entries: 4,
-    labels: 20,
-    params: 4,
-    defs: 2,
-    defaults: 0,
-    search: 5,
-  },
-  adoption: {
+  release: {
     entries: 2,
-    labels: 10,
-    params: 10,
-    defs: 7,
+    labels: 11,
+    params: 9,
+    defs: 4,
     defaults: 0,
     search: 3,
   },
-  catalog: {
+  rotation: {
     entries: 4,
     labels: 20,
-    params: 10,
-    defs: 1,
-    defaults: 1,
+    params: 15,
+    defs: 5,
+    defaults: 0,
     search: 5,
   },
-  hooks: {
-    entries: 7,
-    labels: 24,
+  "check-and-events": {
+    entries: 3,
+    labels: 16,
     params: 12,
-    defs: 1,
+    defs: 3,
+    defaults: 3,
+    search: 4,
+  },
+  hooks: {
+    entries: 6,
+    labels: 9,
+    params: 8,
+    defs: 2,
     defaults: 0,
-    search: 8,
+    search: 7,
+  },
+  envelope: {
+    entries: 4,
+    labels: 11,
+    params: 8,
+    defs: 5,
+    defaults: 0,
+    search: 5,
   },
   types: {
-    entries: 67,
-    labels: 9,
-    params: 0,
-    defs: 11,
+    entries: 24,
+    labels: 2,
+    params: 4,
+    defs: 0,
     defaults: 0,
-    search: 79,
+    search: 32,
   },
   testing: {
-    entries: 11,
+    entries: 9,
     labels: 10,
-    params: 10,
-    defs: 6,
+    params: 7,
+    defs: 0,
     defaults: 3,
-    search: 12,
+    search: 10,
   },
 };
 
@@ -467,62 +468,49 @@ describe("reference layout", () => {
       ))
         labels[label] = (labels[label] ?? 0) + 1;
     expect(labels).toEqual({
-      Parameters: 31,
-      Returns: 30,
-      Errors: 18,
-      Behaviour: 26,
-      Example: 28,
-      "See also": 52,
-      Fields: 2,
+      Parameters: 25,
+      Returns: 24,
+      Errors: 21,
+      Behaviour: 18,
+      Example: 15,
+      "See also": 18,
+      Fields: 3,
     });
 
-    const resources = pub("reference/resources/index.html");
-    expect(resources).toMatch(/<main id="content" class="[^"]*\bcs-ref\b/);
+    const secrets = pub("reference/secrets/index.html");
+    expect(secrets).toMatch(/<main id="content" class="[^"]*\bcs-ref\b/);
     // Hextra's attribute order: the search index splits pages on `<hN data-hextra-search-id="…"`
-    expect(resources).toContain(
-      `<h2 data-hextra-search-id="createserver" class="cs-entry">`,
+    expect(secrets).toContain(
+      `<h2 data-hextra-search-id="creategroup" class="cs-entry">`,
     );
     // a linked type keeps its link; the <code> wrapper is dropped
-    expect(resources).toContain(
-      `<code class="cs-name">input</code><span class="cs-type"><a href="/reference/types/#createserverinput">CreateServerInput</a></span><span class="cs-qual cs-required">required</span>`,
+    expect(secrets).toContain(
+      `<code class="cs-name">args</code><span class="cs-type"><a href="/reference/types/#secretref">SecretRef</a></span><span class="cs-qual cs-required">required</span>`,
     );
     // a nested row under an object with a default
-    expect(pub("reference/catalog/index.html")).toContain(
-      `<code class="cs-name">input</code><span class="cs-type"><a href="/reference/types/#catalogquery">CatalogQuery</a></span><span class="cs-default">default <code>{}</code></span></span><ul>\n<li class="cs-row"><span class="cs-row-head"><code class="cs-name">account</code>`,
+    expect(pub("reference/check-and-events/index.html")).toContain(
+      `<code class="cs-name">args</code><span class="cs-type">{ keyring?: KeyringName }</span><span class="cs-default">default <code>{}</code></span></span><ul>\n<li class="cs-row"><span class="cs-row-head"><code class="cs-name">keyring</code>`,
     );
-    expect(resources).toContain(
-      `<p class="cs-label" data-label="Returns">Returns</p><p><code>Promise&lt;string&gt;</code>`,
+    expect(secrets).toContain(
+      `<p class="cs-label" data-label="Returns">Returns</p><p><code>Promise&lt;GetResult&gt;</code>`,
     );
-    expect(resources).toContain(
-      `<li class="cs-row cs-def"><span class="cs-row-head"><code>NO_FLEET_ID</code>`,
+    expect(secrets).toContain(
+      `<li class="cs-row cs-def"><span class="cs-row-head"><code>wrong_context</code>`,
     );
-    // a label with text of its own keeps it, before its list
-    expect(pub("reference/mounting/index.html")).toContain(
-      `<p class="cs-label" data-label="Parameters">Parameters</p><p>the second argument of <code>app.use</code>:</p>`,
+    // a label with text of its own keeps it, in a paragraph after the label
+    expect(pub("reference/secrets-client/index.html")).toContain(
+      `<p class="cs-label" data-label="Returns">Returns</p><p>a <code>Secrets</code>.</p>`,
     );
 
     // ", default X" becomes cs-default
-    expect(pub("reference/fleet-client/index.html")).toContain(
-      `<code class="cs-name">concurrency</code><span class="cs-type">number</span><span class="cs-default">default <code>4</code></span></span>The most provider calls`,
+    expect(secrets).toContain(
+      `<code class="cs-name">hint</code><span class="cs-type"><a href="/reference/types/#hintspec">HintSpec</a></span><span class="cs-default">default <code>&quot;none&quot;</code></span></span>A plain-text hint`,
     );
-    const testing = pub("reference/testing/index.html");
-    expect(testing).toContain(
-      `<code class="cs-name">name</code><span class="cs-type">string</span><span class="cs-default">default <code>&quot;fleet&quot;</code></span></span>`,
+    expect(pub("reference/testing/index.html")).toContain(
+      `<code class="cs-name">name</code><span class="cs-type">string</span><span class="cs-default">default <code>&quot;secrets&quot;</code></span></span>`,
     );
-    // an opening "Defaults to X." with no code is pulled up too, and the row keeps "optional"
-    expect(resources).toContain(
-      `<code class="cs-name">tenant</code><span class="cs-type">string</span><span class="cs-default">default the server&rsquo;s</span><span class="cs-qual">optional</span></span></li>`,
-    );
-    // a "by default" inside the prose stays there (the fixture test below covers "Defaults to"
-    // after the opening sentence and before a link)
-    const capabilities = testing.match(
-      /<code class="cs-name">capabilities<\/code>[\s\S]*?<\/li>/,
-    )?.[0];
-    expect(capabilities).toContain(`<span class="cs-qual">optional</span>`);
-    expect(capabilities).not.toContain("cs-default");
-    expect(capabilities).toContain("by default everything");
 
-    for (const path of ["servers/index.html", "get-started/index.html"]) {
+    for (const path of ["keyrings/index.html", "get-started/index.html"]) {
       const html = pub(path);
       for (const name of ["cs-ref", "cs-entry", "cs-label", "cs-row"])
         expect(html).not.toContain(name);
@@ -534,8 +522,8 @@ describe("reference layout", () => {
     // each entry's search fragment stops at its own end, never running on into the next
     // entry's name (what happens when the heading marker is missed)
     expect(
-      search["/reference/resources/"]?.data["createserver#createServer"],
-    ).toEndWith("See also: Servers, Regions and failover.");
+      search["/reference/release/"]?.data["releasekey#releaseKey"],
+    ).toEndWith("See also: Releasing keys, Security.");
     const runOn: string[] = [];
     for (const [url, { data }] of Object.entries(search)) {
       if (!url.startsWith("/reference/")) continue;
@@ -546,7 +534,7 @@ describe("reference layout", () => {
     }
     expect(runOn).toEqual([]);
 
-    const md = pub("reference/resources/index.md");
+    const md = pub("reference/secrets/index.md");
     expect(md).toContain("**Parameters:**");
     expect(md).not.toContain(`class="cs-`); // the site's classes stay out of the markdown copy; prose may say "cs-"
   });
@@ -571,27 +559,27 @@ describe("reference layout", () => {
     new RegExp(`<a\\s[^>]*href="${href}"[^>]*>`).exec(html)?.[0] ?? "";
 
   test("the reference has its own sidebar; the docs sidebar links to it once (pinned convex-secrets commit)", () => {
-    const resources = pub("reference/resources/index.html");
-    const desktop = sidebarList(resources, "hx:max-md:hidden");
+    const secrets = pub("reference/secrets/index.html");
+    const desktop = sidebarList(secrets, "hx:max-md:hidden");
     expect(desktop).toMatch(/^<ul class="[^"]*\bcs-ref-side\b/);
     expect(desktop).toMatch(
       /href="\/get-started\/"[^>]*>\s*<span[^>]*>‹ Docs</,
     );
     expect(desktop).toContain("API reference");
-    expect(resources).toContain("cs-ref-back");
+    expect(secrets).toContain("cs-ref-back");
     expect(desktop).toMatch(
       /href="\/reference\/"[^>]*>\s*<span[^>]*>Overview</,
     );
     // Overview, then the 10 pages in nav.json order, and nothing else
     const pages = [
-      "fleet-client",
+      "secrets-client",
       "mounting",
-      "resources",
-      "register",
-      "background",
-      "adoption",
-      "catalog",
+      "secrets",
+      "release",
+      "rotation",
+      "check-and-events",
       "hooks",
+      "envelope",
       "types",
       "testing",
     ];
@@ -608,19 +596,19 @@ describe("reference layout", () => {
       ],
     );
     expect(desktop).toMatch(
-      /href="#createserver"[^>]*>\s*<code>createServer<\/code>/,
+      /href="#creategroup"[^>]*>\s*<code>createGroup<\/code>/,
     );
     expect(desktop).toMatch(
-      /href="#unprotect"[^>]*>\s*<code>unprotect<\/code>/,
+      /href="#deletegroup"[^>]*>\s*<code>deleteGroup<\/code>/,
     );
     expect(desktop).toMatch(/<ul class="cs-ref-entries">/);
-    expect(anchor(desktop, "#createserver")).toContain("cs-ref-entry");
+    expect(anchor(desktop, "#creategroup")).toContain("cs-ref-entry");
     // this page's entries are all level 2: no sub-entries
     expect(desktop).not.toContain("cs-ref-entry-sub");
-    expect(anchor(desktop, "/reference/resources/")).toContain(
+    expect(anchor(desktop, "/reference/secrets/")).toContain(
       "hextra-sidebar-active-item",
     );
-    expect(anchor(desktop, "/reference/fleet-client/")).not.toContain(
+    expect(anchor(desktop, "/reference/secrets-client/")).not.toContain(
       "hextra-sidebar-active-item",
     );
 
@@ -630,35 +618,36 @@ describe("reference layout", () => {
       pub("reference/types/index.html"),
       "hx:max-md:hidden",
     );
-    expect(types.match(/class="[^"]*\bcs-ref-entry\b/g)).toHaveLength(67);
-    expect(types.match(/class="[^"]*\bcs-ref-entry-sub\b/g)).toHaveLength(67);
-    expect(types).toMatch(
-      /href="#resourceinfo"[^>]*>\s*<code>ResourceInfo<\/code>/,
-    );
-    // one entry per export and option of the Fleet client
+    expect(types.match(/class="[^"]*\bcs-ref-entry\b/g)).toHaveLength(24);
+    expect(types.match(/class="[^"]*\bcs-ref-entry-sub\b/g)).toHaveLength(24);
+    expect(types).toMatch(/href="#secretref"[^>]*>\s*<code>SecretRef<\/code>/);
+    // one entry per export and option of the Secrets client
     const client = sidebarList(
-      pub("reference/fleet-client/index.html"),
+      pub("reference/secrets-client/index.html"),
       "hx:max-md:hidden",
     );
-    expect(client.match(/class="[^"]*\bcs-ref-entry\b/g)).toHaveLength(12);
+    expect(client.match(/class="[^"]*\bcs-ref-entry\b/g)).toHaveLength(7);
     expect(client).toMatch(
-      /href="#optionsfleetid"[^>]*>\s*<code>options\.fleetId<\/code>/,
+      /href="#optionskeyrings"[^>]*>\s*<code>options\.keyrings<\/code>/,
     );
 
-    const mobile = sidebarList(resources, "hx:md:hidden");
+    const mobile = sidebarList(secrets, "hx:md:hidden");
     expect(mobile).toMatch(/^<ul class="[^"]*\bcs-ref-side\b/);
-    for (const link of ["/get-started/", "/reference/", "/changelog/"])
+    for (const link of [
+      "/get-started/",
+      "/reference/",
+      "/guides/",
+      "/changelog/",
+    ])
       expect(mobile).toContain(`href="${link}"`);
-    // S4: convex-secrets has no guides
-    expect(mobile).not.toContain(`href="/guides/"`);
     expect(mobile).toMatch(
-      /href="#createserver"[^>]*>\s*<code>createServer<\/code>/,
+      /href="#creategroup"[^>]*>\s*<code>createGroup<\/code>/,
     );
 
-    const docs = sidebarList(pub("servers/index.html"), "hx:max-md:hidden");
+    const docs = sidebarList(pub("keyrings/index.html"), "hx:max-md:hidden");
     expect(docs).not.toContain("cs-ref-side");
     expect(docs.split(`href="/reference/"`)).toHaveLength(2);
-    expect(docs).not.toContain(`href="/reference/resources/"`);
+    expect(docs).not.toContain(`href="/reference/secrets/"`);
     const ref = docs.indexOf(`href="/reference/"`);
     const item = docs.slice(
       docs.lastIndexOf("<li", ref),
@@ -666,49 +655,48 @@ describe("reference layout", () => {
     );
     expect(item).toContain("API reference");
     expect(item).not.toContain("hextra-sidebar-collapsible-button");
-    expect(docs).toContain(`href="/servers/"`);
+    expect(docs).toContain(`href="/keyrings/"`);
+    expect(docs).toContain(`href="/groups-and-secrets/"`);
     expect(docs).toContain(`href="/verified-live/"`);
-    expect(docs).toContain(`href="/providers/"`);
   });
 
-  test("the real homepage and llms.txt: every link resolves, with the live demo and npm links (pinned convex-secrets commit)", () => {
+  test("the real homepage and llms.txt: every link resolves, the guides are linked, no demo or npm link yet (pinned convex-secrets commit)", () => {
     const links = checkLinks(join(built.site, "public"));
     expect(links.out).toStartWith("ok:");
     expect(links.code).toBe(0);
 
-    // The hero links the live demo and the install command links the npm page; no guides; and,
-    // now the live tests have passed (verified-live.md), the badge says so and links the evidence
     const home = pub("index.html");
-    expect(home).toContain(`href="https://demo.convex-secrets.dev"`);
-    expect(home).toContain(
-      `href="https://www.npmjs.com/package/@sayedhfatimi/convex-secrets"`,
-    );
-    expect(home).not.toMatch(/href="[^"]*\/guides[/"]/);
+    // the navbar links /guides/ by itself; these two are the homepage's own cards
+    expect(home).toContain(`href="/guides/users-api-keys/"`);
+    expect(home).toContain(`href="/guides/env-to-kms/"`);
+    // release step: add the Live demo CTA once the demo is live
+    expect(home).not.toContain("demo.convex-secrets.dev");
+    // release step: the npm link is added after 0.1.0 is on npm
+    expect(home).not.toContain("npmjs.com");
+    // the badge claims live testing for AWS KMS only, and links the evidence
     expect(home).toMatch(
-      /<a href="\/verified-live\/"[^>]*>\s*Released and tested live on Hetzner, AWS, GCP, Vultr, Linode and DigitalOcean\u00a0→/,
+      /<a href="\/verified-live\/"[^>]*>\s*AWS KMS tested live\u00a0→/,
     );
-    // the status is the providers page's (supported, each capability marked by what its live test
-    // proved), never a blanket claim that everything was proven live
-    expect(home).toContain(
-      '<a href="/providers/#capabilities-by-provider">Providers</a>',
-    );
-    expect(home).not.toMatch(/experimental|verified live|\bproven\b/i);
-    // the agent block names this package and an example markdown copy that is built
+    // the agent block (everything before the first section) names this package, its fake KMS
+    // for tests, and an example markdown copy that is built
     const llms = pub("llms.txt");
-    expect(llms).toContain("`@sayedhfatimi/convex-secrets`");
-    expect(llms).toContain("`Fleet`");
-    expect(llms).toContain("`envCredentials`");
-    expect(llms).toContain("`@sayedhfatimi/convex-secrets/test`");
-    expect(llms).toContain(
-      "https://convex-secrets.dev/reference/resources/index.md",
+    const agents = llms.slice(0, llms.indexOf("\n## "));
+    expect(agents).toContain("`@sayedhfatimi/convex-secrets`");
+    expect(agents).toContain("registerProvider");
+    expect(agents).toContain("fakeKmsProvider");
+    expect(agents).toContain("`@sayedhfatimi/convex-secrets/test`");
+    const example = agents.match(
+      /for example https:\/\/convex-secrets\.dev\/(\S+?index\.md)/,
+    )?.[1];
+    expect(example).toBeDefined();
+    expect(existsSync(join(built.site, "public", example ?? "missing"))).toBe(
+      true,
     );
-    expect(
-      existsSync(join(built.site, "public/reference/resources/index.md")),
-    ).toBe(true);
     // every top-level page sorts before the first section after Get started: one Docs group
     expect(llms.match(/^## Docs$/gm)).toHaveLength(1);
-    expect(llms).not.toContain("## Guides");
-    // nothing of the sibling sites' agent blocks
+    expect(llms.match(/^## Guides$/gm)).toHaveLength(1);
+    // nothing of the sibling sites' agent blocks (the desktop app's name is spelled in pieces:
+    // names.test.ts forbids it)
     for (const name of [
       "defineAccess",
       "Email",
@@ -717,6 +705,10 @@ describe("reference layout", () => {
       "uploadTo",
       "useUpload",
       "/react",
+      "Fleet",
+      "envCredentials",
+      "bootedHandler",
+      ["Fleet", "Deck"].join(""),
     ])
       expect(llms).not.toContain(name);
   });
@@ -843,20 +835,20 @@ describe("descriptions", () => {
           "",
         ].join("\n"),
         "docs/guides/README.md": [
-          "# Capabilities",
+          "# Key holders",
           "",
-          "This page compares what the three adapters support.",
+          "This page compares what the two key holders support.",
           "",
-          "| | Clerk | WorkOS |",
+          "| | Env | AWS KMS |",
           "| --- | --- | --- |",
-          "| Organizations | yes | yes |",
+          "| Reads in a query | yes | no |",
           "",
         ].join("\n"),
         "docs/keyrings.md": [
-          "# Clerk set-up",
+          "# Env key set-up",
           "",
           "<!-- sample: condensed -->",
-          "1. **Identity.** A list item.",
+          "1. **Key.** A list item.",
           "",
           "```ts",
           "const notProse = 1;",
@@ -880,7 +872,7 @@ describe("descriptions", () => {
       );
       expect(description("rotation")).not.toStartWith("Grants This");
       expect(description("guides")).toBe(
-        "This page compares what the three adapters support.",
+        "This page compares what the two key holders support.",
       );
       expect(description("keyrings")).toBe("After the list, the prose.");
       const cut = description("errors") ?? "";
@@ -1401,7 +1393,7 @@ describe("resolve-version", () => {
     expect(stderr).toContain("not on npm yet");
   });
 
-  // convex-secrets's `latest` was the hand-published placeholder 0.0.0 before its first release
+  // npm `latest` can be the hand-published placeholder 0.0.0 before a package's first release
   // (S2 of the docs-site plan): "not on npm yet" only while the repo has no v* tag.
   test("exits 3 when latest is the 0.0.0 placeholder and there is no release tag", () => {
     const { code, stdout, stderr } = resolve(
