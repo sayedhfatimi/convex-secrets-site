@@ -1,6 +1,6 @@
 ---
-title: "convex-secrets: Servers for Convex, any cloud"
-description: "Create, track and delete cloud servers and the resources around them, reserved IPs, firewalls, SSH keys and images, on Hetzner, AWS, Vultr, Linode, DigitalOcean and Google Compute Engine, from your Convex functions. It provisions and records; it doesn't run a lifecycle."
+title: "convex-secrets: Secrets for Convex, any key"
+description: "A Convex component that stores your app's secrets encrypted: users' API keys, exchange keys a bot trades with, a provider key your backend calls with. Each secret is encrypted with AES-256-GCM under its group's data key, and each data key is wrapped by a key that AWS KMS or your deployment's environment holds."
 layout: hextra-home
 toc: false
 ---
@@ -10,17 +10,17 @@ toc: false
 <div class="cs-hero">
 
 {{< hextra/hero-badge link="/verified-live/" >}}
-Released and tested live on Hetzner, AWS, GCP, Vultr, Linode and DigitalOcean&nbsp;→
+AWS KMS tested live&nbsp;→
 {{< /hextra/hero-badge >}}
 
 {{< hextra/hero-headline >}}
-Servers for Convex, any cloud.
+Secrets for Convex, any key.
 {{< /hextra/hero-headline >}}
 
 <div class="cs-hero-lead">
 
 {{< hextra/hero-subtitle >}}
-Create, track and delete cloud servers and the resources around them, **reserved IPs, firewalls, SSH keys and images**, from your Convex functions. It provisions and records; it doesn't run a lifecycle. Deploying, sleeping, waking and updating stay in your app, and so does the boot script.
+Store your app's secrets encrypted: **users' API keys, exchange keys a bot trades with, a provider key your backend calls with**. Each secret is encrypted with AES-256-GCM under its group's data key, and each data key is wrapped by a key that AWS KMS or your deployment's environment holds. It stores secrets your app must read back; it is not a secret manager.
 {{< /hextra/hero-subtitle >}}
 
 </div>
@@ -31,14 +31,12 @@ Create, track and delete cloud servers and the resources around them, **reserved
 bun add @sayedhfatimi/convex-secrets
 ```
 
-<a class="cs-npm" href="https://www.npmjs.com/package/@sayedhfatimi/convex-secrets"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path fill="#cb3837" d="M0 0h16v16H0z"/><path fill="#fff" d="M3 3h10v10h-2.5V5.5H8V13H3z"/></svg><span>@sayedhfatimi/convex-secrets on npm</span></a>
-
 </div>
 
 <div class="cs-ctas">
 
 {{< hextra/hero-button text="Get started" link="/get-started/" >}}
-{{< hextra/hero-button text="Live demo" link="https://demo.convex-secrets.dev" >}}
+{{< hextra/hero-button text="API reference" link="/reference/" >}}
 
 </div>
 
@@ -50,38 +48,38 @@ bun add @sayedhfatimi/convex-secrets
 What it does
 {{< /hextra/hero-section >}}
 
-<p class="cs-section-lead">One client, <code>Fleet</code>, built from the accounts, regions, firewalls and key sets you declare in code. Every adapter calls its provider's HTTP API with <code>fetch</code> in Convex's default runtime: no provider SDK and no Node actions. All six are supported: each passed its live test against a real account, and <a href="/providers/#capabilities-by-provider">Providers</a> marks which capabilities that test proved.</p>
+<p class="cs-section-lead">One client, <code>Secrets</code>, built from the keyrings you declare in code. The component runs in Convex's default runtime, with no Node actions and no AWS SDK, on Convex Cloud and on a self-hosted backend.</p>
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
-    title="A row before every call"
-    subtitle="Every create writes its row first, with a fresh random token, and only then calls the provider. A create whose reply was lost is marked `unknown`, never `failed`, and found again by its token wherever the provider can carry one."
-    link="/the-register/"
+    title="A data key per group"
+    subtitle="Every secret belongs to a group, and each group has one data key that encrypts all its secrets with AES-256-GCM, wrapped by its keyring's key-encryption key."
+    link="/groups-and-secrets/"
   >}}
   {{< hextra/feature-card
-    title="A sweep that deletes only yours"
-    subtitle="Every resource its provider can label carries the deployment's fleet id. The daily sweep deletes this deployment's orphans and expired resources past the grace, and only reports everything else, with a reason."
-    link="/the-sweep/"
+    title="AWS KMS or env keys, one format"
+    subtitle="An env keyring holds its key in the `SECRETS_KEKS` environment variable and a KMS keyring in AWS, where it never leaves; both store values the same way, and a deployment may use both at once."
+    link="/keyrings/"
   >}}
   {{< hextra/feature-card
-    title="Regions with failover"
-    subtitle="A region is an ordered list of candidates, each an account, a location and a server type. A create moves to the next only on a capacity or quota refusal: capacity on all six providers, quota on Hetzner, AWS and GCP only. Each attempt is its own row."
-    link="/regions-and-failover/"
+    title="Every ciphertext bound to its row"
+    subtitle="A value is bound to its tenant, group and name through GCM's associated data, so a ciphertext copied to another row fails to decrypt instead of opening as the wrong secret."
+    link="/format/"
   >}}
   {{< hextra/feature-card
-    title="A live catalog"
-    subtitle="Each account's locations, server types, net prices and stock, and its limits where the provider has a limits API, synced from the providers on a schedule and read reactively. Your app never types a price in."
-    link="/catalog-and-prices/"
+    title="Rotation without downtime"
+    subtitle="Rotate a keyring's key-encryption key as a paged, resumable job, give one group a new data key, or move a group to another keyring, without downtime."
+    link="/rotation/"
   >}}
   {{< hextra/feature-card
-    title="Reserved IPs"
-    subtitle="Addresses that live independently of servers, so one can outlive its server and be bound to the next. Deleting a server never deletes its reserved IP."
-    link="/reserved-ips/"
+    title="Releasing a key, on purpose"
+    subtitle="A keyring declared `releasable: true` can hand a group's data key to a worker you trust, recorded as a `key_released` event every time, and the worker opens the values with `@sayedhfatimi/convex-secrets/envelope`."
+    link="/releasing-keys/"
   >}}
   {{< hextra/feature-card
-    title="A booted signal"
-    subtitle="Once its boot script has done its work, each server `POST`s its single-use token to the booted URL, in the body or an `Authorization` header, never in the URL, and its row moves to `booted`. A server that hasn't called by the deadline raises `bootMissed`, once."
-    link="/boot-scripts/"
+    title="A readiness check"
+    subtitle="`check()` runs a round trip through each keyring and reports what worked step by step, and when AWS refuses, it lists the likely fixes, most likely first."
+    link="/check/"
   >}}
 {{< /hextra/feature-grid >}}
 
@@ -93,26 +91,26 @@ What it does
 What you can build
 {{< /hextra/hero-section >}}
 
-<p class="cs-section-lead">Each page shows the code, and the docs' code samples are type-checked against the real API.</p>
+<p class="cs-section-lead">Each page shows the code, and the docs' code blocks are type-checked copies of the example app, whose tests run every sample.</p>
 
 {{< hextra/feature-grid >}}
-  {{< use-case title="Servers that clean up after themselves" link="/servers/" >}}
-Give a server create an `expiresAt`, and the sweep deletes the server after it, whatever the app does: a probe or a build box that cleans up after itself, even if the app forgets it. A protected server is reported, never deleted.
+  {{< use-case title="Your users' API keys" link="/guides/users-api-keys/" >}}
+Each user saves their own keys for upstream services, sees them listed by a hint, and your app uses them on the server, never returning one to a browser.
   {{< /use-case >}}
-  {{< use-case title="Sleep a server, keep its address" link="/reserved-ips/" >}}
-Delete the server and its reserved IP's row stays live, so the sweep leaves the address alone. Wake it as a new server on the same address.
+  {{< use-case title="Start on env keys, move to KMS later" link="/guides/env-to-kms/" >}}
+Start on an env keyring with no cloud account, and later move its groups to AWS KMS without downtime and without touching a value.
   {{< /use-case >}}
-  {{< use-case title="Bring running servers in" link="/adoption/" >}}
-`adopt` brings resources that already exist at a provider into the register without replacing them, so the sweep, usage and deletes cover them too. Adopted rows are protected from the start.
+  {{< use-case title="A key per tenant" link="/tenants/" >}}
+An optional `tenant` on every call keeps customers' secrets apart, and a KMS keyring's credentials callback may return a `keyArn` so a tenant's new groups are made under its own KMS key.
   {{< /use-case >}}
-  {{< use-case title="Hear when a price changes" link="/events/" >}}
-Your `onEvent` hook gets a `catalogChanged` event when a price changes, a deprecation is announced or a type is withdrawn, naming the account, the type and, where they apply, the old and new values.
+  {{< use-case title="Provider keys for the sibling components" link="/with-sibling-components/" >}}
+The sibling components ask your app for provider keys through a credentials callback of your own. Those keys can live here instead of plain environment variables, read by the callback per call.
   {{< /use-case >}}
-  {{< use-case title="Bill your customers by the hour" link="/usage/" >}}
-Resource-hours and cost over a period, by tenant, account, kind and currency. Time starts when the provider is asked and stops at deletion or when the resource is first seen missing, and a row with no price is counted unpriced, never at zero.
+  {{< use-case title="A bot that decrypts outside Convex" link="/releasing-keys/" >}}
+A trading bot on its own server needs the exchange keys of the user it trades for: your app releases the group's data key to it over an authenticated channel, and the bot opens the values with the envelope entry.
   {{< /use-case >}}
-  {{< use-case title="One region, several providers" link="/regions-and-failover/" >}}
-Declare `eu` as Hetzner in two locations and AWS in a third. Your app keeps the first attempt's id, and `get`, `delete` and `power` follow it to its latest attempt.
+  {{< use-case title="A record of every change and release" link="/events/" >}}
+Every change and every release records an event: who it was about (tenant, group, secret name, keyring), what happened and when, never a value or a key. Reads are not recorded.
   {{< /use-case >}}
 {{< /hextra/feature-grid >}}
 
@@ -124,7 +122,7 @@ Declare `eu` as Hetzner in two locations and AWS in a third. Your app keeps the 
 Read the docs
 {{< /hextra/hero-section >}}
 
-<p>Start with <a href="/get-started/">Get started</a>: install and mount the component, declare a Hetzner and an AWS account and a region, and create a first server that boots and reports in. Then <a href="/what-your-app-writes/">What your app writes</a>, <a href="/security/">Security</a> and the <a href="/reference/">API reference</a>.</p>
+<p>Start with <a href="/get-started/">Get started</a>: install the package, mount the component with its one environment variable, make a key, write the <code>Secrets</code> client and a credentials callback, and run the readiness check. Then <a href="/reads-and-writes/">Reads and writes</a>, <a href="/security/">Security</a> and the <a href="/reference/">API reference</a>.</p>
 
 </div>
 
