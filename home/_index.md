@@ -38,7 +38,7 @@ bun add @sayedhfatimi/convex-secrets
 <div class="cs-ctas">
 
 {{< hextra/hero-button text="Get started" link="/get-started/" >}}
-{{< hextra/hero-button text="API reference" link="/reference/" >}}
+{{< hextra/hero-button text="Live demo" link="https://demo.convex-secrets.dev" >}}
 
 </div>
 
