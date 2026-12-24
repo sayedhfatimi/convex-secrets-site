@@ -681,9 +681,10 @@ describe("reference layout", () => {
     expect(home).toMatch(
       /<a href="\/verified-live\/"[^>]*>\s*AWS KMS tested live\u00a0→/,
     );
-    // ...and it is the page's only live claim (the href `/verified-live/` has a hyphen, so the
-    // second pattern matches only words on the page)
-    expect(home.match(/tested live/gi)).toHaveLength(1);
+    // ...and it is the page's only live claim, in any form. The count runs over the whole built
+    // HTML, head meta included, so a description or meta tag making a live claim counts too (the
+    // href `/verified-live/` matches neither pattern)
+    expect(home.match(/tested live|live[- ]tested/gi)).toHaveLength(1);
     expect(home).not.toMatch(/verified live|\bproven\b/i);
     // the agent block (everything before the first section) names this package, its fake KMS
     // for tests, and an example markdown copy that is built
