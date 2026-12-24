@@ -68,12 +68,12 @@ What it does
   >}}
   {{< hextra/feature-card
     title="Rotation without downtime"
-    subtitle="Rotate a keyring's key-encryption key as a paged, resumable job, give one group a new data key, or move a group to another keyring, without downtime."
+    subtitle="Rotate a keyring's key-encryption key as a paged, resumable job, give one group a new data key, or move a group to another keyring."
     link="/rotation/"
   >}}
   {{< hextra/feature-card
     title="Releasing a key, on purpose"
-    subtitle="A keyring declared `releasable: true` can hand a group's data key to a worker you trust, recorded as a `key_released` event every time, and the worker opens the values with `@sayedhfatimi/convex-secrets/envelope`."
+    subtitle="A keyring declared `releasable: true` can release a group's data key to your app for a worker you trust, recorded as a `key_released` event every time, and the worker opens the values with `@sayedhfatimi/convex-secrets/envelope`."
     link="/releasing-keys/"
   >}}
   {{< hextra/feature-card
@@ -107,7 +107,7 @@ An optional `tenant` on every call keeps customers' secrets apart, and a KMS key
 The sibling components ask your app for provider keys through a credentials callback of your own. Those keys can live here instead of plain environment variables, read by the callback per call.
   {{< /use-case >}}
   {{< use-case title="A bot that decrypts outside Convex" link="/releasing-keys/" >}}
-A trading bot on its own server needs the exchange keys of the user it trades for: your app releases the group's data key to it over an authenticated channel, and the bot opens the values with the envelope entry.
+A trading bot on its own server needs the exchange keys of the user it trades for: your app releases the group's data key and sends it to the bot over an authenticated channel, and the bot opens the values with the envelope entry.
   {{< /use-case >}}
   {{< use-case title="A record of every change and release" link="/events/" >}}
 Every change and every release records an event: who it was about (tenant, group, secret name, keyring), what happened and when, never a value or a key. Reads are not recorded.
