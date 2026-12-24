@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: convex-secrets branch or tag to build (for example feat/secrets-core, main or v0.1.0)
+        description: convex-secrets branch or tag to build (for example main or v0.1.0)
         required: true
         type: string
 
