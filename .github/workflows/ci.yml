@@ -24,9 +24,9 @@ jobs:
     timeout-minutes: 15
     env:
       WRANGLER_SEND_METRICS: "false"
-      # the convex-secrets ref built while it is not on npm (never, now 0.1.0 is out, unless npm
-      # latest goes back to 0.0.0)
-      PRE_RELEASE_REF: main
+      # the convex-secrets ref built while it is not on npm: the core branch until convex-secrets
+      # PR 1 merges, then main
+      PRE_RELEASE_REF: feat/secrets-core
     steps:
       - name: Check out the site
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
