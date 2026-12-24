@@ -10,7 +10,7 @@
   {{ partialCached "favicons.html" . -}}
   <title>
     {{- if .IsHome -}}
-      {{ .Title | default .Site.Title -}}{{- /* convex-fleet: the homepage's own title */ -}}
+      {{ .Title | default .Site.Title -}}{{- /* convex-secrets: the homepage's own title */ -}}
     {{ else -}}
       {{ with .Title }}{{ . }} – {{ end -}}
       {{ .Site.Title -}}

@@ -11,7 +11,7 @@ afterAll(() => {
 
 /** Writes `files` (path → contents) under a fresh temp dir and returns the dir. */
 function fixture(files: Record<string, string>): string {
-  const dir = mkdtempSync(join(tmpdir(), "fl-reference-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "cs-reference-test-"));
   temps.push(dir);
   for (const [path, contents] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), { recursive: true });
@@ -26,14 +26,14 @@ const PATH = "reference/sending/index.html";
 const site = (body: string) => fixture({ [PATH]: page(body) });
 
 const label = (name: string) =>
-  `<p class="fl-label" data-label="${name}">${name}</p>\n`;
+  `<p class="cs-label" data-label="${name}">${name}</p>\n`;
 const row = (name: string, type: string, rest = "") =>
-  `<li class="fl-row"><span class="fl-row-head"><code class="fl-name">${name}</code> <span class="fl-type">${type}</span></span>${rest}</li>`;
+  `<li class="cs-row"><span class="cs-row-head"><code class="cs-name">${name}</code> <span class="cs-type">${type}</span></span>${rest}</li>`;
 
 describe("check-reference", () => {
   test("passes a transformed page", () => {
     const dir = site(
-      `<h2 class="fl-entry" id="send"><code>send</code></h2>` +
+      `<h2 class="cs-entry" id="send"><code>send</code></h2>` +
         label("Parameters") +
         `<ul>${row("to", "string")}${row(
           "options",
@@ -44,13 +44,13 @@ describe("check-reference", () => {
     expect(checkReference(dir)).toEqual([]);
   });
 
-  test("reports an entry heading without fl-entry", () => {
+  test("reports an entry heading without cs-entry", () => {
     const dir = site(
       `<h2 data-hextra-search-id="send"><code>send</code><span class="subheading-anchor" id="send"></span></h2>`,
     );
     const problems = checkReference(dir);
     expect(problems).toHaveLength(1);
-    expect(problems[0]).toContain("entry heading without fl-entry: send");
+    expect(problems[0]).toContain("entry heading without cs-entry: send");
     expect(problems[0]).toStartWith(`/${PATH}: `);
   });
 
@@ -66,7 +66,7 @@ describe("check-reference", () => {
       `<h3 data-hextra-search-id="suppressionslist"><code>suppressions.list</code><span class="hx:absolute hx:-mt-20" id="suppressionslist"></span>\n    <a href="#suppressionslist" class="subheading-anchor" aria-label="Permalink for this section"></a></h3>`,
     );
     expect(checkReference(dir)).toEqual([
-      `/${PATH}: entry heading without fl-entry: suppressions.list`,
+      `/${PATH}: entry heading without cs-entry: suppressions.list`,
     ]);
   });
 
@@ -118,7 +118,7 @@ describe("check-reference", () => {
 
   test("a Parameters label with only text owns no list after the next label", () => {
     const dir = site(
-      `<p class="fl-label" data-label="Parameters">Parameters</p><p>one argument.</p>\n` +
+      `<p class="cs-label" data-label="Parameters">Parameters</p><p>one argument.</p>\n` +
         label("Behaviour") +
         `<ul><li>It is called once.</li></ul>`,
     );
@@ -127,7 +127,7 @@ describe("check-reference", () => {
 
   test("checks the list after a Parameters label with text", () => {
     const dir = site(
-      `<p class="fl-label" data-label="Parameters">Parameters</p><p>an object:</p>\n` +
+      `<p class="cs-label" data-label="Parameters">Parameters</p><p>an object:</p>\n` +
         `<ul><li><code>to</code> (string), later:</li></ul>`,
     );
     const problems = checkReference(dir);
@@ -157,7 +157,7 @@ describe("check-reference", () => {
   test("reports a row head without a name or type", () => {
     const dir = site(
       label("Parameters") +
-        `<ul><li class="fl-row"><span class="fl-row-head"><code class="fl-name">a</code></span></li></ul>`,
+        `<ul><li class="cs-row"><span class="cs-row-head"><code class="cs-name">a</code></span></li></ul>`,
     );
     const problems = checkReference(dir);
     expect(problems).toHaveLength(1);
@@ -166,7 +166,7 @@ describe("check-reference", () => {
 
   test("accepts definition rows outside Parameters", () => {
     const dir = site(
-      `${label("Errors")}<ul><li class="fl-row fl-def"><span class="fl-row-head"><code>Invalid</code></span>bad input.</li></ul>`,
+      `${label("Errors")}<ul><li class="cs-row cs-def"><span class="cs-row-head"><code>Invalid</code></span>bad input.</li></ul>`,
     );
     expect(checkReference(dir)).toEqual([]);
   });
@@ -174,7 +174,7 @@ describe("check-reference", () => {
   test("reports a definition row in a Parameters list, nested lists included", () => {
     // a parameter whose type was dropped (`` `to`: the address ``) renders as a definition row
     const def = (term: string, rest: string) =>
-      `<li class="fl-row fl-def"><span class="fl-row-head"><code>${term}</code></span>${rest}</li>`;
+      `<li class="cs-row cs-def"><span class="cs-row-head"><code>${term}</code></span>${rest}</li>`;
     const dir = site(
       label("Parameters") +
         `<ul>${def("to", "the address.")}${row(
@@ -191,14 +191,14 @@ describe("check-reference", () => {
 
   test("reads single-quoted and unquoted attributes (a minified build)", () => {
     const good = site(
-      `<h2 class=fl-entry id=send><code>send</code></h2>` +
-        `<p class=fl-label data-label=Parameters>Parameters</p>` +
-        `<ul><li class='fl-row'><span class=fl-row-head><code class=fl-name>to</code><span class='fl-type'>string</span></span></li></ul>`,
+      `<h2 class=cs-entry id=send><code>send</code></h2>` +
+        `<p class=cs-label data-label=Parameters>Parameters</p>` +
+        `<ul><li class='cs-row'><span class=cs-row-head><code class=cs-name>to</code><span class='cs-type'>string</span></span></li></ul>`,
     );
     expect(checkReference(good)).toEqual([]);
     const bad = site(
-      `<p class=fl-label data-label=Parameters>Parameters</p>` +
-        `<ul><li class=fl-row><span class=fl-row-head><code class=fl-name>to</code></span></li><li><code>cc</code> (string)</li></ul>`,
+      `<p class=cs-label data-label=Parameters>Parameters</p>` +
+        `<ul><li class=cs-row><span class=cs-row-head><code class=cs-name>to</code></span></li><li><code>cc</code> (string)</li></ul>`,
     );
     expect(checkReference(bad)).toEqual([
       `/${PATH}: row without a type: to`,
@@ -206,23 +206,23 @@ describe("check-reference", () => {
     ]);
   });
 
-  test("reports a row that does not open with a fl-row-head, wherever it is", () => {
+  test("reports a row that does not open with a cs-row-head, wherever it is", () => {
     const dir = site(
       label("Parameters") +
-        `<ul><li class="fl-row"><code class="fl-name">to</code> <span class="fl-type">string</span></li></ul>` +
+        `<ul><li class="cs-row"><code class="cs-name">to</code> <span class="cs-type">string</span></li></ul>` +
         label("Errors") +
-        `<ul><li class="fl-row fl-def"><code>Invalid</code>: bad input.</li></ul>`,
+        `<ul><li class="cs-row cs-def"><code>Invalid</code>: bad input.</li></ul>`,
     );
     expect(checkReference(dir)).toEqual([
-      `/${PATH}: row without a fl-row-head: to string`,
-      `/${PATH}: row without a fl-row-head: Invalid: bad input.`,
+      `/${PATH}: row without a cs-row-head: to string`,
+      `/${PATH}: row without a cs-row-head: Invalid: bad input.`,
     ]);
   });
 
   test("a row's name and type must be in its head", () => {
     const dir = site(
       label("Parameters") +
-        `<ul><li class="fl-row"><span class="fl-row-head"><code class="fl-name">to</code></span><span class="fl-type">string</span></li></ul>`,
+        `<ul><li class="cs-row"><span class="cs-row-head"><code class="cs-name">to</code></span><span class="cs-type">string</span></li></ul>`,
     );
     expect(checkReference(dir)).toEqual([`/${PATH}: row without a type: to`]);
   });

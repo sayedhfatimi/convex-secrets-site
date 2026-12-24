@@ -1,7 +1,7 @@
-# Builds the site from any convex-fleet branch or tag and uploads it as a Worker version with the
+# Builds the site from any convex-secrets branch or tag and uploads it as a Worker version with the
 # preview alias "docs", served at PREVIEW_URL (a workers.dev Version URL). It never runs
 # `wrangler deploy`, so the live site is untouched. `versions upload` needs the Worker to exist
-# first: deploy.yml can't create it before convex-fleet is on npm, so before 0.1.0 it was created
+# first: deploy.yml can't create it before convex-secrets is on npm, so before 0.1.0 it was created
 # once by hand (a placeholder, with no domain or route and workers_dev off). A preview is not
 # private: anyone with PREVIEW_URL can read it (noindex keeps it out of search), so a preview of
 # main shows unreleased docs to whoever has the address.
@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: convex-fleet branch or tag to build (for example main or v0.1.0)
+        description: convex-secrets branch or tag to build (for example main or v0.1.0)
         required: true
         type: string
 
@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: convex-fleet-site-preview
+  group: convex-secrets-site-preview
   cancel-in-progress: false
 
 jobs:
@@ -33,7 +33,7 @@ jobs:
       WRANGLER_SEND_METRICS: "false"
       # docs-<worker name>.<account workers.dev subdomain>.workers.dev; checked against wrangler's
       # answer after the upload
-      PREVIEW_URL: https://docs-convex-fleet-site.sayedhfatimi.workers.dev/
+      PREVIEW_URL: https://docs-convex-secrets-site.sayedhfatimi.workers.dev/
       REF: ${{ inputs.ref }}
     steps:
       - name: Check out the site
@@ -66,7 +66,7 @@ jobs:
 
       # build.sh refuses anything that isn't a plain branch or tag name
       - name: Build
-        run: FL_REF="$REF" PREVIEW_BASE_URL="$PREVIEW_URL" scripts/build.sh
+        run: CS_REF="$REF" PREVIEW_BASE_URL="$PREVIEW_URL" scripts/build.sh
 
       - name: Check links
         run: bun scripts/check-links.ts public
@@ -91,7 +91,7 @@ jobs:
           SITE_SHA: ${{ github.sha }}
         run: |
           bunx wrangler versions upload --preview-alias docs \
-            --message "preview: convex-fleet ${REF:0:60} · site ${SITE_SHA:0:7}"
+            --message "preview: convex-secrets ${REF:0:60} · site ${SITE_SHA:0:7}"
           # the URLs come from wrangler's machine-readable record, never from its terminal text
           record=$(jq -c 'select(.type == "version-upload")' "$WRANGLER_OUTPUT_FILE_PATH" | tail -n 1)
           alias_url=$(jq -r '.preview_alias_url // empty' <<<"$record")
@@ -99,10 +99,10 @@ jobs:
           version_id=$(jq -r '.version_id // empty' <<<"$record")
           commit=$(jq -r .commit data/build.json)
           {
-            echo "### Preview of convex-fleet \`$REF\`"
+            echo "### Preview of convex-secrets \`$REF\`"
             echo "- Alias: ${alias_url:-none reported}"
             echo "- This version: ${version_url:-none reported} (\`$version_id\`)"
-            echo "- convex-fleet commit \`${commit:0:7}\`, site commit \`${SITE_SHA:0:7}\`"
+            echo "- convex-secrets commit \`${commit:0:7}\`, site commit \`${SITE_SHA:0:7}\`"
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -z "$alias_url" ]; then
             echo "::error::wrangler reported no preview alias URL (are preview_urls on, and does the Worker exist?)"

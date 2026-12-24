@@ -1,4 +1,4 @@
-{{- /* Where a link in a docs page points. Docs links are relative paths in convex-fleet (GitHub
+{{- /* Where a link in a docs page points. Docs links are relative paths in convex-secrets (GitHub
        style), resolved against the page's file in the repo (`repoPath` front matter, from
        prepare-content.sh):
        - inside docs/: a `.md` file → its page (README.md → its folder); anything else → that
@@ -7,7 +7,7 @@
          built ref;
        - absolute URLs, `/paths` and `#fragments` pass through.
        Used by the link render hook (site-relative results) and by the markdown copies
-       (`absolute`: https://convex-fleet.dev/… results, and bare `#fragments` anchored to the
+       (`absolute`: https://convex-secrets.dev/… results, and bare `#fragments` anchored to the
        page).
        Params: dest (the link as written), page, absolute (bool). Returns the new destination. */ -}}
 {{- $dest := .dest -}}
@@ -39,7 +39,7 @@
   {{- else -}}
     {{- $ref := hugo.Data.build.ref -}}
     {{- if not $ref }}{{ errorf "data/build.json has no ref: run scripts/prepare-content.sh" }}{{ end -}}
-    {{- $dest = printf "https://github.com/sayedhfatimi/convex-fleet/blob/%s/%s%s" $ref $target $fragment -}}
+    {{- $dest = printf "https://github.com/sayedhfatimi/convex-secrets/blob/%s/%s%s" $ref $target $fragment -}}
   {{- end -}}
 {{- else if and $absolute (hasPrefix $dest "#") -}}
   {{- $dest = printf "%s%s" $page.Permalink $dest -}}

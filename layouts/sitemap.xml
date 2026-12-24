@@ -1,4 +1,4 @@
-{{- /* convex-fleet: Hugo v0.171.0's embedded sitemap template (tpl/tplimpl/embedded/templates/
+{{- /* convex-secrets: Hugo v0.171.0's embedded sitemap template (tpl/tplimpl/embedded/templates/
        sitemap.xml), unchanged except for the two entries at the end: llms.txt and llms-full.txt,
        the docs for AI assistants, which are home output formats and so not pages Hugo lists. */ -}}
 {{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
@@ -19,7 +19,7 @@
   </url>
     {{- end -}}
   {{ end }}
-  {{- /* convex-fleet: the docs for AI assistants */}}
+  {{- /* convex-secrets: the docs for AI assistants */}}
   {{- range slice "llms" "llmsfull" }}
     {{- with site.Home.OutputFormats.Get . }}
   <url>

@@ -1,6 +1,6 @@
 // The layouts copied from Hextra (themes/hextra, pinned at v0.13.0) differ from the theme's files
 // only where they say so. For each copy, a line diff against the theme's file must be made of
-// hunks that each carry a `convex-fleet` marker, and the theme lines those hunks replace must be
+// hunks that each carry a `convex-secrets` marker, and the theme lines those hunks replace must be
 // exactly the ones pinned below. A Hextra bump that changes one of these files upstream fails
 // here: port the upstream change into the copy (keeping the marked changes), then update the
 // pinned lines.
@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = join(import.meta.dir, "..");
-const MARKER = "convex-fleet";
+const MARKER = "convex-secrets";
 
 /** copy (under layouts/) → the theme file it comes from and the theme lines it replaces */
 const COPIES: Record<string, { theme: string; replaces: string[] }> = {
