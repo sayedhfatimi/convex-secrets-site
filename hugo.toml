@@ -80,7 +80,7 @@ timeout = "120s"
   page = ["html", "markdown"]
 
 [params]
-  description = "Servers for Convex, any cloud. Create, track and delete cloud servers and the resources around them on Hetzner, AWS, Vultr, Linode, DigitalOcean and Google Compute Engine."
+  description = "Secrets for Convex, any key. A Convex component that stores encrypted secrets with envelope encryption, using an environment key or AWS KMS."
   # the link preview for every page (og:image, twitter:image), 1200×630
   images = ["brand/convex-secrets-og-light.png"]
   displayUpdatedDate = false
@@ -91,7 +91,7 @@ timeout = "120s"
     [params.navbar.logo]
       path = "brand/convex-secrets.svg"
       dark = "brand/convex-secrets.on-dark.svg"
-      width = 139 # the lockup is 417.98×96
+      width = 162 # the lockup is 486.31×96
       height = 32
   [params.page]
     width = "wide"
@@ -125,26 +125,30 @@ timeout = "120s"
     pageRef = "/get-started"
     weight = 1
   [[menu.main]]
+    name = "Guides"
+    pageRef = "/guides"
+    weight = 2
+  [[menu.main]]
     name = "Reference"
     pageRef = "/reference"
-    weight = 2
+    weight = 3
   [[menu.main]]
     name = "Changelog"
     pageRef = "/changelog"
-    weight = 3
+    weight = 4
   [[menu.main]]
     name = "Search"
-    weight = 4
+    weight = 5
     [menu.main.params]
       type = "search"
   [[menu.main]]
     name = "GitHub"
     url = "https://github.com/sayedhfatimi/convex-secrets"
-    weight = 5
+    weight = 6
     [menu.main.params]
       icon = "github"
   [[menu.main]]
     name = "Theme"
-    weight = 6
+    weight = 7
     [menu.main.params]
       type = "theme-toggle"
