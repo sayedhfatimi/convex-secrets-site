@@ -1,5 +1,9 @@
 # convex-secrets.dev (Hugo + Hextra)
 
+> [!IMPORTANT]
+> **This repo is retired. [convex-secrets.dev](https://convex-secrets.dev) is now built and deployed from [convex-components-site](https://github.com/sayedhfatimi/convex-components-site).**
+> Its homepage, page titles and settings are in [`sites/convex-secrets/`](https://github.com/sayedhfatimi/convex-components-site/tree/main/sites/convex-secrets) there. The docs pages are still written in [convex-secrets](https://github.com/sayedhfatimi/convex-secrets). Nothing deploys from here any more; the text below is kept as it was on 31 December 2026.
+
 The docs site for [convex-secrets](https://github.com/sayedhfatimi/convex-secrets): Secrets for Convex, any key. This repo holds only the site. Every page but the homepage is written in the convex-secrets repo (`docs/`, `CHANGELOG.md`) and copied in at build time from one ref, a tag in production. Pages stay plain, GitHub-readable markdown there; titles, sidebar order and edit links come from `nav.json` here.
 
 Hugo **v0.171.0** (extended) lives in `.bin/` (not committed), installed by `scripts/install-hugo.sh` from the official GitHub release and checked against the SHA-256 pinned there. The **Hextra** theme is pinned at **v0.13.0** (copied into `themes/hextra/`, unmodified). It ships precompiled CSS, so no Node, npm or Dart Sass is needed. Dev tooling is bun **1.4.5** (the version CI sets up), wrangler **4.171.0** and Biome **2.6.9**.
